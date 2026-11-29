@@ -1,25 +1,18 @@
 #!/bin/bash
 
-# === VALIDACIÓN DE ARGUMENTOS ===
-if [ "$1" != "frontend" ] && [ "$1" != "supabase" ]; then
-  echo "Error: Debes especificar el módulo."
-  echo "Uso: bash script.sh [frontend | supabase]"
-  exit 1
-fi
-
 # === CONFIGURACIÓN ===
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-DIR="$(cd "$SCRIPT_DIR/../packages/$1" 2>/dev/null && pwd)"
-OUTPUT="$SCRIPT_DIR/$1.txt"
-SKIP=""
+SCRIPT_DIR="."
+DIR="./packages/supabase/functions"
+OUTPUT="./supabase-functions.txt"
+SKIP="docs|examples|tests|esquema|.pio"
 FULL_PATTERNS="config.toml"
-TRUNCATE_AFTER=150
-SHOW_LINES=20
+TRUNCATE_AFTER=999999999
+SHOW_LINES=0
 
 # === VALIDAR QUE EL DIRECTORIO EXISTA ===
 if [ -z "$DIR" ] || [ ! -d "$DIR" ]; then
   echo "❌ Error: No se encontró el directorio."
-  echo "   Ruta buscada: $SCRIPT_DIR/../packages/$1"
+  echo "   Ruta buscada: $SCRIPT_DIR/../src"
   echo "   Script ejecutado desde: $SCRIPT_DIR"
   exit 1
 fi
@@ -27,10 +20,10 @@ fi
 echo "Analizando: $DIR"
 
 # === SCRIPT ===
-FILE_COUNT=0
-
 find "$DIR" -type f \
   -not -name "$(basename "$OUTPUT")" \
+  -not -name "*.md" \
+  -not -name "README.md" \
   -not -path "*/.*" \
   -not -path "*/node_modules/*" \
   -not -path "*/dist/*" \
@@ -38,9 +31,14 @@ find "$DIR" -type f \
   -not -name "*.lock" \
   -not -name "*.png" \
   -not -name "*.ico" \
+  -not -name "diagram.json" \
+  -not -name "wokwi-project.txt" \
+  -not -name "wokwigw-darwin" \
+  -not -name "package-lock.json" \
+  -not -name "migration" \
+  -not -name ".vscode" \
   | sort | while IFS= read -r f; do
 
-  FILE_COUNT=$((FILE_COUNT + 1))
   echo "===== $f ====="
 
   if [ -n "$SKIP" ] && echo "$f" | grep -qiE "$SKIP"; then
@@ -51,12 +49,12 @@ find "$DIR" -type f \
       echo "[BINARY O ILEGIBLE]"
     else
       if [ -n "$FULL_PATTERNS" ] && echo "$f" | grep -qiE "$FULL_PATTERNS"; then
-        cat "$f"
+        nl -ba -w 5 -s '  ' "$f"
       elif [ "$lines" -gt "$TRUNCATE_AFTER" ]; then
-        head -"$SHOW_LINES" "$f"
+        head -n "$SHOW_LINES" "$f" | nl -ba -w 5 -s '  '
         echo "..."
       else
-        cat "$f"
+        nl -ba -w 5 -s '  ' "$f"
       fi
     fi
   fi
@@ -72,4 +70,4 @@ if [ ! -s "$OUTPUT" ]; then
   exit 1
 fi
 
-echo "✅ Estructura guardada en $OUTPUT"   
+echo "✅ Estructura guardada en $OUTPUT"
