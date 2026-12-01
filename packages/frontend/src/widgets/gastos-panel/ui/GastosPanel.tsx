@@ -53,6 +53,7 @@ import { type ColumnaExportacion, ExportGridButton } from '#features/export-grid
 import { GastoEvidencia } from '#features/gasto-evidencia';
 import { rangoDiasCorreo } from '#shared/lib/comunicaciones';
 import { DateRangePresets, EmptyState } from '#shared/ui';
+import { useDebounce } from '#shared/lib/useDebounce';
 
 const ESTADO_PILLS = [
 	{ value: 'todos', label: 'Todos' },
@@ -159,6 +160,7 @@ function Panel() {
 	}, [desdeUrl, hastaUrl]);
 
 	const [search, setSearch] = useState('');
+	const debouncedSearch = useDebounce(search, 300);
 	const [creating, setCreating] = useState(false);
 	const [editing, setEditing] = useState<Gasto | null>(null);
 	const [annulling, setAnnulling] = useState<Gasto | null>(null);
@@ -176,12 +178,10 @@ function Panel() {
 	const categories = useCategoriasGasto({ cacheScope, enabled });
 
 	useEffect(() => {
-		const handle = setTimeout(
-			() => setFilters((f) => ({ ...f, busqueda: search, pagina: 0 })),
-			300,
+		setFilters((f) =>
+			f.busqueda === debouncedSearch ? f : { ...f, busqueda: debouncedSearch, pagina: 0 },
 		);
-		return () => clearTimeout(handle);
-	}, [search]);
+	}, [debouncedSearch]);
 
 	let dateError: string | null = null;
 	try {

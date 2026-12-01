@@ -37,15 +37,18 @@ import {
 } from '#entities/movimiento-caja';
 import { useAuth } from '#entities/session';
 import { DateRangePresets, EmptyState, InfoTooltip, KpiCard } from '#shared/ui';
+import { useDebounce } from '#shared/lib/useDebounce';
 
 const datetime = new Intl.DateTimeFormat('es-AR', {
 	dateStyle: 'short',
 	timeStyle: 'short',
 	timeZone: 'America/Argentina/Buenos_Aires',
 });
+
 function date(value: string) {
 	return value.slice(0, 10).split('-').reverse().join('/');
 }
+
 function fechaMovimiento(row: MovimientoCaja) {
 	return row.origen === 'gasto' && !row.esReverso && row.fechaNegocio
 		? date(row.fechaNegocio)
@@ -99,6 +102,7 @@ function CajaContent({
 	});
 	const [initialized, setInitialized] = useState(Boolean(periodoFijo || periodoInicial));
 	const [search, setSearch] = useState('');
+	const debouncedSearch = useDebounce(search, 300);
 	const desdeFijo = periodoFijo?.desde,
 		hastaFijo = periodoFijo?.hasta,
 		desdeInicial = periodoInicial?.desde,
@@ -131,13 +135,10 @@ function CajaContent({
 	}, [periodo.data, initialized]);
 
 	useEffect(() => {
-		const timer = setTimeout(
-			() =>
-				setCriteria((old) => (old.texto === search ? old : { ...old, texto: search, pagina: 0 })),
-			300,
+		setCriteria((old) =>
+			old.texto === debouncedSearch ? old : { ...old, texto: debouncedSearch, pagina: 0 },
 		);
-		return () => clearTimeout(timer);
-	}, [search]);
+	}, [debouncedSearch]);
 
 	const invalidDate =
 		(criteria.desde !== '' && !fechaCajaValida(criteria.desde)) ||
