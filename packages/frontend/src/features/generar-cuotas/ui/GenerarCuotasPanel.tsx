@@ -11,14 +11,9 @@ import {
 	DialogTitle,
 	Paper,
 	Stack,
-	Table,
-	TableBody,
-	TableCell,
-	TableContainer,
-	TableHead,
-	TableRow,
 	Typography,
 } from '@mui/material';
+import { DataTable, type DataTableColumn } from '#shared/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { EstadoNotificacionCorreo } from '#entities/comunicacion';
@@ -26,6 +21,7 @@ import {
 	getHistorialJobsCuotas,
 	getPeriodoCuotasActual,
 	type PeriodoCuotas,
+	type JobCuotas
 } from '#entities/job-cuotas';
 import { useAuth } from '#entities/session';
 import { EmptyState } from '#shared/ui';
@@ -41,6 +37,59 @@ const fechaTexto = (value: string | null) =>
 				timeStyle: 'short',
 			}).format(new Date(value))
 		: 'En proceso';
+
+const jobColumns: readonly DataTableColumn<JobCuotas>[] = 
+		[
+			{
+				id: 'periodo',
+				header: 'Período',
+				cellSx: { fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+				render: (job) => periodoTexto({ mes: job.periodo_mes, anio: job.periodo_anio }),
+			},
+			{
+				id: 'estado',
+				header: 'Estado',
+				render: (job) => (
+					<Chip
+						size="small"
+						color={
+							job.estado === 'exitoso' ? 'success' : job.estado === 'fallido' ? 'error' : 'warning'
+						}
+						label={
+							job.estado === 'exitoso'
+								? 'Completada'
+								: job.estado === 'fallido'
+									? 'Fallida'
+									: 'En proceso'
+						}
+					/>
+				),
+			},
+			{
+				id: 'generadas',
+				header: 'Generadas',
+				align: 'right',
+				render: (job) => job.cuotas_generadas,
+			},
+			{
+				id: 'omitidas',
+				header: 'Ya existentes',
+				align: 'right',
+				render: (job) => job.cuotas_omitidas,
+			},
+			{
+				id: 'inicio',
+				header: 'Inicio',
+				cellSx: { whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+				render: (job) => fechaTexto(job.fecha_inicio),
+			},
+			{
+				id: 'fin',
+				header: 'Finalización',
+				cellSx: { whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+				render: (job) => fechaTexto(job.fecha_fin),
+			},
+		];
 
 export function GenerarCuotasPanel({ embedded = false }: { embedded?: boolean } = {}) {
 	const { cacheScope, profileStatus, perfil, user, isSigningOut } = useAuth();
@@ -199,28 +248,19 @@ function PanelGeneracion({
 			)}
 
 			{result?.job.estado === 'exitoso' && (
-				<EstadoNotificacionCorreo
-					operation={{ jobId: result.job.id }}
-					actorId={usuarioId}
-					cacheScope={cacheScope}
-					enabled={enabled}
-				/>
-			)}
+							<EstadoNotificacionCorreo
+								operation={{ jobId: result.job.id }}
+								actorId={usuarioId}
+								cacheScope={cacheScope}
+								enabled={enabled}
+							/>
+						)}
 
-			<Typography component="h3" variant="subtitle2" sx={{ fontWeight: 700, pt: 0.5 }}>
-				Últimas generaciones
-			</Typography>
+						<Typography component="h3" variant="subtitle2" sx={{ fontWeight: 700, pt: 0.5 }}>
+							Últimas generaciones
+						</Typography>
 
-			{history.isPending && (
-				<Stack direction="row" spacing={1.25} sx={{ py: 2, alignItems: 'center' }}>
-					<CircularProgress size={18} aria-label="Cargando historial de generaciones" />
-					<Typography variant="body2" color="text.secondary">
-						Cargando historial…
-					</Typography>
-				</Stack>
-			)}
-
-			{history.isError && (
+						{history.isError ? (
 				<Alert
 					severity="error"
 					action={
@@ -231,66 +271,21 @@ function PanelGeneracion({
 				>
 					No pudimos cargar el historial de generaciones.
 				</Alert>
-			)}
-
-			{!history.isPending && !history.isError && history.data?.length === 0 && (
-				<EmptyState
-					title="Todavía no hay generaciones registradas"
-					description="Cuando ejecutes la emisión mensual de cuotas, cada resultado quedará registrado acá."
+			) : (
+				<DataTable
+					ariaLabel="Historial de generación mensual de cuotas"
+					columns={jobColumns}
+					rows={history.data ?? []}
+					getRowKey={(job) => job.id}
+					loading={history.isPending}
+					loadingLabel="Cargando historial…"
+					emptyState={
+						<EmptyState
+							title="Todavía no hay generaciones registradas"
+							description="Cuando ejecutes la emisión mensual de cuotas, cada resultado quedará registrado acá."
+						/>
+					}
 				/>
-			)}
-
-			{!!history.data?.length && (
-				<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
-					<Table size="small" aria-label="Historial de generación mensual de cuotas">
-						<TableHead>
-							<TableRow>
-								<TableCell>Período</TableCell>
-								<TableCell>Estado</TableCell>
-								<TableCell align="right">Generadas</TableCell>
-								<TableCell align="right">Ya existentes</TableCell>
-								<TableCell>Inicio</TableCell>
-								<TableCell>Finalización</TableCell>
-							</TableRow>
-						</TableHead>
-						<TableBody>
-							{history.data.map((job) => (
-								<TableRow key={job.id}>
-									<TableCell sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-										{periodoTexto({ mes: job.periodo_mes, anio: job.periodo_anio })}
-									</TableCell>
-									<TableCell>
-										<Chip
-											size="small"
-											color={
-												job.estado === 'exitoso'
-													? 'success'
-													: job.estado === 'fallido'
-														? 'error'
-														: 'warning'
-											}
-											label={
-												job.estado === 'exitoso'
-													? 'Completada'
-													: job.estado === 'fallido'
-														? 'Fallida'
-														: 'En proceso'
-											}
-										/>
-									</TableCell>
-									<TableCell align="right">{job.cuotas_generadas}</TableCell>
-									<TableCell align="right">{job.cuotas_omitidas}</TableCell>
-									<TableCell sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-										{fechaTexto(job.fecha_inicio)}
-									</TableCell>
-									<TableCell sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-										{fechaTexto(job.fecha_fin)}
-									</TableCell>
-								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</TableContainer>
 			)}
 
 			<Dialog

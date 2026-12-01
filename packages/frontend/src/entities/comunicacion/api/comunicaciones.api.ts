@@ -1,5 +1,4 @@
-import { createHumanRequestClient } from '#shared/api/humanRequest';
-import { leerGrillaReporte, type OpcionesReporte } from '#shared/api/reportes-read.api';
+import { createHumanRequestClient, leerGrillaReporte, type OpcionesReporte  } from '#shared/api';
 import { rangoDiasCorreo, UUID_CORREO } from '#shared/lib/comunicaciones';
 import {
 	type CriteriosCandidatos,

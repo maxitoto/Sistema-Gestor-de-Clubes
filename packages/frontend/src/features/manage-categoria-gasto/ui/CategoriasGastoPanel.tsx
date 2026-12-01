@@ -4,17 +4,11 @@ import {
 	Box,
 	Button,
 	Chip,
-	CircularProgress,
 	Paper,
 	Stack,
-	Table,
-	TableBody,
-	TableCell,
-	TableContainer,
-	TableHead,
-	TableRow,
 	Typography,
 } from '@mui/material';
+import { DataTable, type DataTableColumn } from '#shared/ui';
 import { useState } from 'react';
 import { type CategoriaGasto, useCategoriasGasto } from '#entities/categoria-gasto';
 import { useAuth } from '#entities/session';
@@ -56,6 +50,50 @@ function Panel() {
 	}
 
 	const filtered = query.data?.filter((c) => estado === 'todos' || c.estado === estado) ?? [];
+
+	const columns: readonly DataTableColumn<CategoriaGasto>[] = 
+		[
+			{
+				id: 'nombre',
+				header: 'Categoría',
+				cellSx: { fontWeight: 600 },
+				render: (c) => c.nombre,
+			},
+			{
+				id: 'descripcion',
+				header: 'Descripción',
+				render: (c) => c.descripcion ?? '—',
+			},
+			{
+				id: 'estado',
+				header: 'Estado',
+				render: (c) => (
+					<Chip
+						size="small"
+						color={c.estado === 'activo' ? 'success' : 'default'}
+						label={c.estado === 'activo' ? 'Activa' : 'Inactiva'}
+					/>
+				),
+			},
+			{
+				id: 'acciones',
+				header: 'Acciones',
+				align: 'right',
+				cellSx: { whiteSpace: 'nowrap' },
+				render: (c) => (
+					<Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
+						<Button size="small" variant="outlined" onClick={() => setEdit({ categoria: c })}>
+							Editar
+						</Button>
+						{c.estado === 'activo' && (
+							<Button size="small" color="error" onClick={() => setBaja(c)}>
+								Dar de baja
+							</Button>
+						)}
+					</Stack>
+				),
+			},
+		];
 
 	return (
 		<Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
@@ -106,102 +144,57 @@ function Panel() {
 					})}
 				</Stack>
 
-				{query.isPending ? (
-					<Stack
-						direction="row"
-						spacing={1.5}
-						sx={{ py: 5, justifyContent: 'center', alignItems: 'center' }}
-					>
-						<CircularProgress size={20} />
-						<Typography variant="body2" color="text.secondary">
-							Cargando categorías…
-						</Typography>
-					</Stack>
-				) : query.isError ? (
-					<Alert
-						severity="error"
-						action={
-							<Button size="small" color="inherit" onClick={() => void query.refetch()}>
-								Reintentar
-							</Button>
-						}
-					>
-						No pudimos cargar las categorías de gasto.
-					</Alert>
-				) : filtered.length === 0 ? (
-					<EmptyState
-						title={
-							estado === 'todos'
-								? 'Todavía no hay categorías creadas'
-								: 'No hay categorías con este estado'
-						}
-						description={
-							estado === 'todos'
-								? 'Creá la primera categoría (por ejemplo: Servicios, Mantenimiento o Equipamiento).'
-								: 'Probá cambiando el filtro a «Todas».'
-						}
-						action={
-							estado !== 'todos' ? (
-								<Button variant="outlined" size="small" onClick={() => setEstado('todos')}>
-									Ver todas
+				{query.isError ? (
+						<Alert
+							severity="error"
+							action={
+								<Button size="small" color="inherit" onClick={() => void query.refetch()}>
+									Reintentar
 								</Button>
-							) : (
-								<Button
-									variant="contained"
-									size="small"
-									startIcon={<AddOutlinedIcon />}
-									onClick={() => setEdit({ categoria: null })}
-								>
-									Nueva categoría
-								</Button>
-							)
-						}
-					/>
-				) : (
-					<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
-						<Table size="small" aria-label="Categorías de gasto">
-							<TableHead>
-								<TableRow>
-									<TableCell>Categoría</TableCell>
-									<TableCell>Descripción</TableCell>
-									<TableCell>Estado</TableCell>
-									<TableCell align="right">Acciones</TableCell>
-								</TableRow>
-							</TableHead>
-							<TableBody>
-								{filtered.map((c) => (
-									<TableRow key={c.id}>
-										<TableCell sx={{ fontWeight: 600 }}>{c.nombre}</TableCell>
-										<TableCell>{c.descripcion ?? '—'}</TableCell>
-										<TableCell>
-											<Chip
+							}
+						>
+							No pudimos cargar las categorías de gasto.
+						</Alert>
+					) : (
+						<DataTable
+							ariaLabel="Categorías de gasto"
+							columns={columns}
+							rows={filtered}
+							getRowKey={(c) => c.id}
+							loading={query.isPending}
+							loadingLabel="Cargando categorías…"
+							emptyState={
+								<EmptyState
+									title={
+										estado === 'todos'
+											? 'Todavía no hay categorías creadas'
+											: 'No hay categorías con este estado'
+									}
+									description={
+										estado === 'todos'
+											? 'Creá la primera categoría (por ejemplo: Servicios, Mantenimiento o Equipamiento).'
+											: 'Probá cambiando el filtro a «Todas».'
+									}
+									action={
+										estado !== 'todos' ? (
+											<Button variant="outlined" size="small" onClick={() => setEstado('todos')}>
+												Ver todas
+											</Button>
+										) : (
+											<Button
+												variant="contained"
 												size="small"
-												color={c.estado === 'activo' ? 'success' : 'default'}
-												label={c.estado === 'activo' ? 'Activa' : 'Inactiva'}
-											/>
-										</TableCell>
-										<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-											<Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
-												<Button
-													size="small"
-													variant="outlined"
-													onClick={() => setEdit({ categoria: c })}
-												>
-													Editar
-												</Button>
-												{c.estado === 'activo' && (
-													<Button size="small" color="error" onClick={() => setBaja(c)}>
-														Dar de baja
-													</Button>
-												)}
-											</Stack>
-										</TableCell>
-									</TableRow>
-								))}
-							</TableBody>
-						</Table>
-					</TableContainer>
-				)}
+												startIcon={<AddOutlinedIcon />}
+												onClick={() => setEdit({ categoria: null })}
+											>
+												Nueva categoría
+											</Button>
+										)
+									}
+								/>
+							}
+						/>
+					)}
 
 				{edit && (
 					<CategoriaGastoDialog

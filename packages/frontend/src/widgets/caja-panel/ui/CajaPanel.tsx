@@ -4,24 +4,15 @@ import {
 	Box,
 	Button,
 	Chip,
-	CircularProgress,
 	InputAdornment,
-	LinearProgress,
 	MenuItem,
 	Paper,
 	Stack,
-	Table,
-	TableBody,
-	TableCell,
-	TableContainer,
-	TableHead,
-	TablePagination,
-	TableRow,
-	TableSortLabel,
 	TextField,
 	Tooltip,
 	Typography,
 } from '@mui/material';
+import { DataTable, type DataTableColumn } from '#shared/ui'
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -170,15 +161,120 @@ function CajaContent({
 			pagina: 0,
 		}));
 
-	const header = (label: string, order: CriteriosCaja['orden']) => (
-		<TableSortLabel
-			active={criteria.orden === order}
-			direction={criteria.orden === order ? criteria.direccion : 'asc'}
-			onClick={() => sort(order)}
-		>
-			{label}
-		</TableSortLabel>
-	);
+	const columns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden']>[] = 
+		[
+			{
+				id: 'fecha',
+				header: 'Fecha efectiva',
+				sortBy: 'fecha',
+				cellSx: { whiteSpace: 'nowrap' },
+				render: (row) => (
+					<>
+						<Typography
+							variant="body2"
+							sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}
+						>
+							{fechaMovimiento(row)}
+						</Typography>
+						<Typography variant="caption" color="text.secondary">
+							{row.esReverso
+								? 'Fecha de anulación'
+								: row.origen === 'gasto'
+									? 'Fecha del gasto'
+									: 'Fecha del cobro'}
+						</Typography>
+					</>
+				),
+			},
+			{
+				id: 'tipo',
+				header: 'Tipo',
+				sortBy: 'tipo',
+				render: (row) => (
+					<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
+						<Chip
+							size="small"
+							color={row.tipo === 'ingreso' ? 'success' : 'default'}
+							label={row.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'}
+						/>
+						{row.esReverso && <Chip size="small" variant="outlined" label="Anulación" />}
+					</Stack>
+				),
+			},
+			{
+				id: 'concepto',
+				header: 'Concepto',
+				sortBy: 'concepto',
+				render: (row) => row.concepto,
+			},
+			{
+				id: 'monto',
+				header: 'Importe',
+				sortBy: 'monto',
+				align: 'right',
+				getCellSx: (row) => ({
+					whiteSpace: 'nowrap',
+					fontWeight: 600,
+					fontVariantNumeric: 'tabular-nums',
+					color: row.tipo === 'ingreso' ? 'success.main' : 'text.primary',
+				}),
+				render: (row) => `${row.tipo === 'ingreso' ? '+ ' : '- '}${formatearImporteCaja(row.monto)}`,
+			},
+			{
+				id: 'metodo',
+				header: 'Medio de pago',
+				sortBy: 'metodo',
+				cellSx: { whiteSpace: 'nowrap' },
+				render: (row) => (row.metodo === 'efectivo' ? 'Efectivo' : 'Transferencia'),
+			},
+			{
+				id: 'referencia',
+				header: 'Referencia',
+				render: (row) => row.referencia || '—',
+			},
+			{
+				id: 'autor',
+				header: 'Registrado por',
+				render: (row) => (
+					<Tooltip
+						title={row.cargadoEn ? `Carga original: ${datetime.format(new Date(row.cargadoEn))}` : ''}
+					>
+						<Typography variant="body2">{row.autor}</Typography>
+					</Tooltip>
+				),
+			},
+			{
+				id: 'estado',
+				header: 'Estado de origen',
+				sortBy: 'estado',
+				cellSx: { whiteSpace: 'nowrap' },
+				render: (row) => (
+					<Chip
+						size="small"
+						variant="outlined"
+						color={row.estado === 'anulado' ? 'default' : 'success'}
+						label={
+							row.estado === 'anulado'
+								? 'Anulado'
+								: row.estado === 'activo'
+									? 'Vigente'
+									: 'Confirmado'
+						}
+					/>
+				),
+			},
+			{
+				id: 'detalle',
+				header: 'Detalle',
+				align: 'right',
+				cellSx: { whiteSpace: 'nowrap' },
+				render: (row) => (
+					<Button size="small" variant="outlined" component={Link} to={urlOrigenCaja(row)}>
+						Ver {row.origen === 'cobro' ? 'cobro' : 'gasto'}
+					</Button>
+				),
+			},
+		];
 
 	const resetFilters = () => {
 		setSearch('');
@@ -398,158 +494,39 @@ function CajaContent({
 					No pudimos consultar los movimientos. Volvé a intentarlo.
 				</Alert>
 			) : (
-				<Paper variant="outlined" sx={{ overflow: 'hidden' }}>
-					{query.isFetching && <LinearProgress aria-label="Actualizando movimientos" />}
-					<TableContainer>
-						<Table size="small" aria-label="Libro mayor de movimientos" sx={{ minWidth: 940 }}>
-							<TableHead>
-								<TableRow>
-									<TableCell>{header('Fecha efectiva', 'fecha')}</TableCell>
-									<TableCell>{header('Tipo', 'tipo')}</TableCell>
-									<TableCell>{header('Concepto', 'concepto')}</TableCell>
-									<TableCell align="right">{header('Importe', 'monto')}</TableCell>
-									<TableCell>{header('Medio de pago', 'metodo')}</TableCell>
-									<TableCell>Referencia</TableCell>
-									<TableCell>Registrado por</TableCell>
-									<TableCell>{header('Estado de origen', 'estado')}</TableCell>
-									<TableCell align="right">Detalle</TableCell>
-								</TableRow>
-							</TableHead>
-							<TableBody>
-								{!initialized || query.isPending ? (
-									<TableRow>
-										<TableCell colSpan={9} sx={{ py: 5 }}>
-											<Stack
-												direction="row"
-												spacing={1.5}
-												sx={{ justifyContent: 'center', alignItems: 'center' }}
-											>
-												<CircularProgress size={20} />
-												<Typography variant="body2" color="text.secondary">
-													Cargando movimientos…
-												</Typography>
-											</Stack>
-										</TableCell>
-									</TableRow>
-								) : !query.data?.filas.length ? (
-									<TableRow>
-										<TableCell colSpan={9} sx={{ borderBottom: 0 }}>
-											<EmptyState
-												title="No encontramos movimientos para estos filtros"
-												description="Probá ampliando el rango de fechas o restableciendo los filtros activos."
-												action={
-													<Button variant="outlined" size="small" onClick={resetFilters}>
-														Limpiar filtros
-													</Button>
-												}
-											/>
-										</TableCell>
-									</TableRow>
-								) : (
-									query.data.filas.map((row) => (
-										<TableRow key={claveMovimientoCaja(row)}>
-											<TableCell sx={{ whiteSpace: 'nowrap' }}>
-												<Typography
-													variant="body2"
-													sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}
-												>
-													{fechaMovimiento(row)}
-												</Typography>
-												<Typography variant="caption" color="text.secondary">
-													{row.esReverso
-														? 'Fecha de anulación'
-														: row.origen === 'gasto'
-															? 'Fecha del gasto'
-															: 'Fecha del cobro'}
-												</Typography>
-											</TableCell>
-											<TableCell>
-												<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
-													<Chip
-														size="small"
-														color={row.tipo === 'ingreso' ? 'success' : 'default'}
-														label={row.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'}
-													/>
-													{row.esReverso && (
-														<Chip size="small" variant="outlined" label="Anulación" />
-													)}
-												</Stack>
-											</TableCell>
-											<TableCell>{row.concepto}</TableCell>
-											<TableCell
-												align="right"
-												sx={{
-													whiteSpace: 'nowrap',
-													fontWeight: 600,
-													fontVariantNumeric: 'tabular-nums',
-													color: row.tipo === 'ingreso' ? 'success.main' : 'text.primary',
-												}}
-											>
-												{row.tipo === 'ingreso' ? '+ ' : '- '}
-												{formatearImporteCaja(row.monto)}
-											</TableCell>
-											<TableCell sx={{ whiteSpace: 'nowrap' }}>
-												{row.metodo === 'efectivo' ? 'Efectivo' : 'Transferencia'}
-											</TableCell>
-											<TableCell>{row.referencia || '—'}</TableCell>
-											<TableCell>
-												<Tooltip
-													title={
-														row.cargadoEn
-															? `Carga original: ${datetime.format(new Date(row.cargadoEn))}`
-															: ''
-													}
-												>
-													<Typography variant="body2">{row.autor}</Typography>
-												</Tooltip>
-											</TableCell>
-											<TableCell sx={{ whiteSpace: 'nowrap' }}>
-												<Chip
-													size="small"
-													variant="outlined"
-													color={row.estado === 'anulado' ? 'default' : 'success'}
-													label={
-														row.estado === 'anulado'
-															? 'Anulado'
-															: row.estado === 'activo'
-																? 'Vigente'
-																: 'Confirmado'
-													}
-												/>
-											</TableCell>
-											<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-												<Button
-													size="small"
-													variant="outlined"
-													component={Link}
-													to={urlOrigenCaja(row)}
-												>
-													Ver {row.origen === 'cobro' ? 'cobro' : 'gasto'}
-												</Button>
-											</TableCell>
-										</TableRow>
-									))
-								)}
-							</TableBody>
-						</Table>
-					</TableContainer>
-					<TablePagination
-						component="div"
-						count={query.data?.total ?? 0}
-						page={Math.min(
-							criteria.pagina,
-							Math.max(0, Math.ceil((query.data?.total ?? 0) / criteria.limite) - 1),
-						)}
-						rowsPerPage={criteria.limite}
-						rowsPerPageOptions={[20, 50, 100]}
-						onPageChange={(_, pagina) => setCriteria((old) => ({ ...old, pagina }))}
-						onRowsPerPageChange={(e) =>
-							change('limite', Number(e.target.value) as CriteriosCaja['limite'])
-						}
-						labelRowsPerPage="Filas por página"
-						labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-					/>
-				</Paper>
+				<DataTable
+					ariaLabel="Libro mayor de movimientos"
+					minWidth={940}
+					columns={columns}
+					rows={query.data?.filas ?? []}
+					getRowKey={claveMovimientoCaja}
+					loading={!initialized || query.isPending}
+					loadingLabel="Cargando movimientos…"
+					fetching={query.isFetching}
+					sort={{
+						field: criteria.orden,
+						direction: criteria.direccion,
+						onSort: sort,
+					}}
+					pagination={{
+						total: query.data?.total ?? 0,
+						page: criteria.pagina,
+						rowsPerPage: criteria.limite,
+						onPageChange: (pagina) => setCriteria((old) => ({ ...old, pagina })),
+						onRowsPerPageChange: (limite) => change('limite', limite as CriteriosCaja['limite']),
+					}}
+					emptyState={
+						<EmptyState
+							title="No encontramos movimientos para estos filtros"
+							description="Probá ampliando el rango de fechas o restableciendo los filtros activos."
+							action={
+								<Button variant="outlined" size="small" onClick={resetFilters}>
+									Limpiar filtros
+								</Button>
+							}
+						/>
+					}
+				/>
 			)}
 		</Stack>
 	);

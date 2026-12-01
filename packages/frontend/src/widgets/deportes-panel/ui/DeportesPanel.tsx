@@ -10,14 +10,9 @@ import {
 	CircularProgress,
 	Paper,
 	Stack,
-	Table,
-	TableBody,
-	TableCell,
-	TableContainer,
-	TableHead,
-	TableRow,
 	Typography,
 } from '@mui/material';
+import { EmptyState, PageHeader, DataTable, type DataTableColumn  } from '#shared/ui';
 import { useEffect, useState } from 'react';
 import { type Categoria, useCategorias } from '#entities/categoria';
 import { type Deporte, useDeportes } from '#entities/deporte';
@@ -27,7 +22,7 @@ import { CreateDeporteDialog } from '#features/create-deporte';
 import { type CatalogoBajaTarget, DeactivateCatalogoDialog } from '#features/deactivate-catalogo';
 import { EditCategoriaDialog } from '#features/edit-categoria';
 import { EditDeporteDialog } from '#features/edit-deporte';
-import { EmptyState, PageHeader } from '#shared/ui';
+
 
 const formatArancel = (value: number) =>
 	new Intl.NumberFormat('es-AR', {
@@ -80,10 +75,12 @@ function Catalogo() {
 		enabled && !deportes.isError
 			? deportes.data?.find((deporte) => deporte.id === selectedId)
 			: undefined;
+
 	const categorias = useCategorias(selected?.id ?? null, {
 		cacheScope,
 		enabled: enabled && Boolean(selected),
 	});
+
 	const loading = !enabled || deportes.isPending;
 
 	const reloadCatalogo = () => {
@@ -92,6 +89,72 @@ function Catalogo() {
 			void categorias.refetch();
 		}
 	};
+
+	const categoriaColumns: readonly DataTableColumn<Categoria>[] = 
+		[
+			{
+				id: 'nombre',
+				header: 'Categoría',
+				cellSx: { fontWeight: 600 },
+				render: (c) => c.nombre,
+			},
+			{
+				id: 'arancel',
+				header: 'Arancel mensual',
+				align: 'right',
+				cellSx: { whiteSpace: 'nowrap', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+				render: (c) => formatArancel(c.arancel_mensual),
+			},
+			{
+				id: 'edad',
+				header: 'Rango de edad',
+				cellSx: { whiteSpace: 'nowrap' },
+				render: (c) => formatEdadRango(c.edad_min, c.edad_max),
+			},
+			{
+				id: 'estado',
+				header: 'Estado',
+				render: (c) => (
+					<Chip
+						size="small"
+						label={c.estado === 'activo' ? 'Activa' : 'Inactiva'}
+						color={c.estado === 'activo' ? 'success' : 'default'}
+					/>
+				),
+			},
+			{
+				id: 'acciones',
+				header: 'Acciones',
+				align: 'right',
+				cellSx: { whiteSpace: 'nowrap' },
+				render: (c) => (
+					<Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
+						<Button
+							size="small"
+							variant="outlined"
+							aria-label={`Editar categoría ${c.nombre}`}
+							disabled={!enabled}
+							onClick={() =>
+								selected && setEditCategoria({ registro: c, deporteNombre: selected.nombre })
+							}
+						>
+							Editar
+						</Button>
+						{c.estado === 'activo' && (
+							<Button
+								size="small"
+								color="error"
+								aria-label={`Dar de baja categoría ${c.nombre}`}
+								disabled={!enabled}
+								onClick={() => setBajaTarget({ tipo: 'categoria', registro: c })}
+							>
+								Dar de baja
+							</Button>
+						)}
+					</Stack>
+				),
+			},
+		];
 
 	return (
 		<Stack spacing={3}>
@@ -248,96 +311,78 @@ function Catalogo() {
 						))}
 				</Paper>
 
-				<Paper variant="outlined" sx={{ minWidth: 0, minHeight: 300 }}>
+				<Paper variant="outlined" sx={{ minWidth: 0, p: 2.5 }}>
 					{selected ? (
-						<>
-							<Box sx={{ p: 2.5, borderBottom: 1, borderColor: 'divider' }}>
-								<Stack
-									direction={{ xs: 'column', sm: 'row' }}
-									sx={{
-										alignItems: { xs: 'flex-start', sm: 'center' },
-										justifyContent: 'space-between',
-										gap: 2,
-									}}
-								>
-									<Box>
-										<Stack
-											direction="row"
-											spacing={1}
-											useFlexGap
-											sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-										>
-											<Typography component="h2" variant="h6">
-												Categorías de {selected.nombre}
-											</Typography>
-											<Chip
-												size="small"
-												label={selected.estado === 'activo' ? 'Activo' : 'Inactivo'}
-												color={selected.estado === 'activo' ? 'success' : 'default'}
-											/>
-										</Stack>
-										<Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-											Aranceles mensuales y rangos de edad orientativos.
+						<Stack spacing={2.5}>
+							<Stack
+								direction={{ xs: 'column', sm: 'row' }}
+								sx={{
+									alignItems: { xs: 'flex-start', sm: 'center' },
+									justifyContent: 'space-between',
+									gap: 2,
+								}}
+							>
+								<Box>
+									<Stack
+										direction="row"
+										spacing={1}
+										useFlexGap
+										sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+									>
+										<Typography component="h2" variant="h6">
+											Categorías de {selected.nombre}
 										</Typography>
-										<Stack
-											direction="row"
-											spacing={1}
-											useFlexGap
-											sx={{ mt: 1.5, flexWrap: 'wrap' }}
+										<Chip
+											size="small"
+											label={selected.estado === 'activo' ? 'Activo' : 'Inactivo'}
+											color={selected.estado === 'activo' ? 'success' : 'default'}
+										/>
+									</Stack>
+									<Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+										Aranceles mensuales y rangos de edad orientativos.
+									</Typography>
+									<Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1.5, flexWrap: 'wrap' }}>
+										<Button
+											size="small"
+											variant="outlined"
+											onClick={() => setEditDeporte(selected)}
+											disabled={!enabled}
 										>
+											Editar deporte
+										</Button>
+										{selected.estado === 'activo' && (
 											<Button
 												size="small"
-												variant="outlined"
-												onClick={() => setEditDeporte(selected)}
+												color="error"
+												onClick={() => setBajaTarget({ tipo: 'deporte', registro: selected })}
 												disabled={!enabled}
 											>
-												Editar deporte
+												Dar de baja deporte
 											</Button>
-											{selected.estado === 'activo' && (
-												<Button
-													size="small"
-													color="error"
-													onClick={() => setBajaTarget({ tipo: 'deporte', registro: selected })}
-													disabled={!enabled}
-												>
-													Dar de baja deporte
-												</Button>
-											)}
-										</Stack>
-									</Box>
-									<Button
-										variant="contained"
-										size="small"
-										startIcon={<AddRoundedIcon />}
-										disabled={!enabled || selected.estado !== 'activo'}
-										onClick={() => setCreateCategoria(true)}
-										sx={{ flexShrink: 0 }}
-									>
-										Nueva categoría
-									</Button>
-								</Stack>
-							</Box>
+										)}
+									</Stack>
+								</Box>
+								<Button
+									variant="contained"
+									size="small"
+									startIcon={<AddRoundedIcon />}
+									disabled={!enabled || selected.estado !== 'activo'}
+									onClick={() => setCreateCategoria(true)}
+									sx={{ flexShrink: 0 }}
+								>
+									Nueva categoría
+								</Button>
+							</Stack>
+
 							{selected.estado !== 'activo' && (
-								<Alert severity="info" sx={{ m: 2 }}>
+								<Alert severity="info">
 									Este deporte está inactivo y no se ofrece para nuevas inscripciones.
 								</Alert>
 							)}
-							{categorias.isPending ? (
-								<Stack
-									direction="row"
-									spacing={1.5}
-									role="status"
-									sx={{ py: 5, justifyContent: 'center', alignItems: 'center' }}
-								>
-									<CircularProgress size={20} aria-label="Cargando categorías" />
-									<Typography variant="body2" color="text.secondary">
-										Cargando categorías…
-									</Typography>
-								</Stack>
-							) : categorias.isError ? (
+
+							{categorias.isError ? (
 								<Alert
 									severity="error"
-									sx={{ m: 2 }}
 									action={
 										<Button size="small" color="inherit" onClick={() => void categorias.refetch()}>
 											Reintentar
@@ -346,110 +391,38 @@ function Catalogo() {
 								>
 									No pudimos cargar las categorías.
 								</Alert>
-							) : categorias.data ? (
-								categorias.data.length === 0 ? (
-									<EmptyState
-										icon={<SportsRoundedIcon />}
-										title="Este deporte todavía no tiene categorías"
-										description="Agregá al menos una categoría con su arancel mensual para poder inscribir socios."
-										action={
-											selected.estado === 'activo' ? (
-												<Button
-													variant="contained"
-													size="small"
-													startIcon={<AddRoundedIcon />}
-													onClick={() => setCreateCategoria(true)}
-												>
-													Nueva categoría
-												</Button>
-											) : null
-										}
-									/>
-								) : (
-									<TableContainer>
-										<Table
-											size="small"
-											aria-label={`Categorías de ${selected.nombre}`}
-											sx={{ minWidth: 540 }}
-										>
-											<TableHead>
-												<TableRow>
-													<TableCell>Categoría</TableCell>
-													<TableCell align="right">Arancel mensual</TableCell>
-													<TableCell>Rango de edad</TableCell>
-													<TableCell>Estado</TableCell>
-													<TableCell align="right">Acciones</TableCell>
-												</TableRow>
-											</TableHead>
-											<TableBody>
-												{categorias.data.map((categoria) => (
-													<TableRow
-														key={categoria.id}
-														sx={{ opacity: categoria.estado === 'activo' ? 1 : 0.68 }}
+							) : (
+								<DataTable
+									ariaLabel={`Categorías de ${selected.nombre}`}
+									minWidth={540}
+									columns={categoriaColumns}
+									rows={categorias.data ?? []}
+									getRowKey={(c) => c.id}
+									getRowSx={(c) => ({ opacity: c.estado === 'activo' ? 1 : 0.68 })}
+									loading={categorias.isPending}
+									loadingLabel="Cargando categorías…"
+									emptyState={
+										<EmptyState
+											icon={<SportsRoundedIcon />}
+											title="Este deporte todavía no tiene categorías"
+											description="Agregá al menos una categoría con su arancel mensual para poder inscribir socios."
+											action={
+												selected.estado === 'activo' ? (
+													<Button
+														variant="contained"
+														size="small"
+														startIcon={<AddRoundedIcon />}
+														onClick={() => setCreateCategoria(true)}
 													>
-														<TableCell sx={{ fontWeight: 600 }}>{categoria.nombre}</TableCell>
-														<TableCell
-															align="right"
-															sx={{
-																whiteSpace: 'nowrap',
-																fontWeight: 600,
-																fontVariantNumeric: 'tabular-nums',
-															}}
-														>
-															{formatArancel(categoria.arancel_mensual)}
-														</TableCell>
-														<TableCell sx={{ whiteSpace: 'nowrap' }}>
-															{formatEdadRango(categoria.edad_min, categoria.edad_max)}
-														</TableCell>
-														<TableCell>
-															<Chip
-																size="small"
-																label={categoria.estado === 'activo' ? 'Activa' : 'Inactiva'}
-																color={categoria.estado === 'activo' ? 'success' : 'default'}
-															/>
-														</TableCell>
-														<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-															<Stack
-																direction="row"
-																spacing={0.5}
-																sx={{ justifyContent: 'flex-end' }}
-															>
-																<Button
-																	size="small"
-																	variant="outlined"
-																	aria-label={`Editar categoría ${categoria.nombre}`}
-																	disabled={!enabled}
-																	onClick={() =>
-																		setEditCategoria({
-																			registro: categoria,
-																			deporteNombre: selected.nombre,
-																		})
-																	}
-																>
-																	Editar
-																</Button>
-																{categoria.estado === 'activo' && (
-																	<Button
-																		size="small"
-																		color="error"
-																		aria-label={`Dar de baja categoría ${categoria.nombre}`}
-																		disabled={!enabled}
-																		onClick={() =>
-																			setBajaTarget({ tipo: 'categoria', registro: categoria })
-																		}
-																	>
-																		Dar de baja
-																	</Button>
-																)}
-															</Stack>
-														</TableCell>
-													</TableRow>
-												))}
-											</TableBody>
-										</Table>
-									</TableContainer>
-								)
-							) : null}
+														Nueva categoría
+													</Button>
+												) : null
+											}
+										/>
+									}
+								/>
+							)}
+
 							{createCategoria && (
 								<CreateCategoriaDialog
 									key={selected.id}
@@ -458,13 +431,11 @@ function Catalogo() {
 									deporteNombre={selected.nombre}
 									onClose={() => setCreateCategoria(false)}
 									onCreated={(categoria) =>
-										setSuccess(
-											`Categoría ${categoria.nombre} creada y disponible para inscripción.`,
-										)
+										setSuccess(`Categoría ${categoria.nombre} creada y disponible para inscripción.`)
 									}
 								/>
 							)}
-						</>
+						</Stack>
 					) : (
 						<EmptyState
 							icon={<SportsRoundedIcon />}

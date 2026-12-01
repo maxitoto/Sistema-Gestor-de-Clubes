@@ -1,4 +1,4 @@
-import { createHumanRequestClient } from '#shared/api/humanRequest';
+import { createHumanRequestClient } from '#shared/api';
 import {
 	interpretarDashboard,
 	type PeriodoDashboard,

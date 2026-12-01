@@ -1,4 +1,4 @@
-import { createHumanRequestClient } from '#shared/api/humanRequest';
+import { createHumanRequestClient } from '#shared/api';
 import { type TextoPlantilla, UUID_CORREO, validarPlantilla } from '#shared/lib/comunicaciones';
 export interface PlantillaCorreo extends TextoPlantilla {
 	id: string;

@@ -1,6 +1,6 @@
 import { buscarDeportePorNombre, crearDeporte, type Deporte } from '#entities/deporte';
 import { useAuth } from '#entities/session';
-import { useHumanCreate } from '#shared/lib/useHumanCreate.ts';
+import { useHumanCreate } from '#shared/lib/useHumanCreate';
 export function useCreateDeporte(onCreated: (deporte: Deporte) => void) {
 	const { cacheScope, profileStatus, perfil, isSigningOut } = useAuth();
 	return useHumanCreate({

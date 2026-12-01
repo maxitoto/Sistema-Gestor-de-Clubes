@@ -1,6 +1,6 @@
 import { buscarCategoriaPorIdentidad, type Categoria, crearCategoria } from '#entities/categoria';
 import { useAuth } from '#entities/session';
-import { useHumanCreate } from '#shared/lib/useHumanCreate.ts';
+import { useHumanCreate } from '#shared/lib/useHumanCreate';
 export function useCreateCategoria(onCreated: (categoria: Categoria) => void) {
 	const { cacheScope, profileStatus, perfil, isSigningOut } = useAuth();
 	return useHumanCreate({

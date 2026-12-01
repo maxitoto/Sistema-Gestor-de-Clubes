@@ -1,4 +1,4 @@
-import { createHumanRequestClient } from '#shared/api/humanRequest';
+import { createHumanRequestClient } from '#shared/api';
 import { idsCanonicosCorreo, UUID_CORREO, validarTextoCorreo } from '#shared/lib/comunicaciones';
 export interface AvisoPayload {
 	requestId: string;

@@ -1,6 +1,6 @@
 // src/entities/socio/model/useSocios.ts
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getSocios } from '../api/socios.api';
 import type { CriteriosSocios } from './sociosReporte';
 
@@ -30,5 +30,6 @@ export function useSocios(
 			),
 		enabled: options?.enabled ?? true,
 		retry: 1,
+		placeholderData: keepPreviousData,
 	});
 }

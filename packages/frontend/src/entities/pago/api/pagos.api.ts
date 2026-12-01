@@ -1,5 +1,4 @@
-import { solicitarCobranza } from '#shared/api/cobranza-read.api';
-import { leerGrillaReporte, type OpcionesReporte } from '#shared/api/reportes-read.api';
+import { solicitarCobranza, leerGrillaReporte, type OpcionesReporte } from '#shared/api';
 import type { CriteriosCobranza, FilaCobranza } from '#shared/types/cobranza';
 import { criteriosCobranzaIniciales, parseFilaCobranza } from '#shared/types/cobranza';
 import { parseComprobanteCobrado } from '../model/cobroUuid';

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getCaja, getPeriodoCajaActual } from '../api/caja.api';
 import type { CriteriosCaja } from './cajaContract';
 export function useCaja(
@@ -9,6 +9,7 @@ export function useCaja(
 		queryKey: ['movimientos-caja', options.cacheScope, criteria],
 		queryFn: ({ signal }) => getCaja(criteria, signal),
 		enabled: options.enabled,
+		placeholderData: keepPreviousData,
 		retry: 1,
 	});
 }

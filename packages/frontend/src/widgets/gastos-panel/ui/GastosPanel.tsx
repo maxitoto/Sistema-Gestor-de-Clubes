@@ -18,18 +18,11 @@ import {
 	MenuItem,
 	Paper,
 	Stack,
-	Table,
-	TableBody,
-	TableCell,
-	TableContainer,
-	TableHead,
-	TablePagination,
-	TableRow,
-	TableSortLabel,
 	TextField,
 	Typography,
 } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import { DataTable, type DataTableColumn } from '#shared/ui'
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCategoriasGasto } from '#entities/categoria-gasto';
@@ -194,6 +187,7 @@ function Panel() {
 		queryKey: ['gastos', cacheScope, filters],
 		queryFn: ({ signal }) => getGastos(filters, signal),
 		enabled: enabled && !dateError,
+		placeholderData: keepPreviousData,
 		retry: 1,
 	});
 	const detail = useQuery({
@@ -260,16 +254,98 @@ function Panel() {
 	const selectedCategoryExists =
 		!filters.categoriaId || (categories.data?.some((c) => c.id === filters.categoriaId) ?? false);
 
-	const headers: [string, FiltrosGasto['orden'] | null, 'left' | 'right'][] = [
-		['Fecha', 'fecha', 'left'],
-		['Categoría', null, 'left'],
-		['Concepto / Descripción', 'concepto', 'left'],
-		['Importe', 'monto', 'right'],
-		['Medio de pago', 'metodo_pago', 'left'],
-		['Referencia / Banco', null, 'left'],
-		['Estado', 'estado', 'left'],
-		['Acciones', null, 'right'],
-	];
+	const columns: readonly DataTableColumn<Gasto, FiltrosGasto['orden']>[] = 
+		[
+			{
+				id: 'fecha',
+				header: 'Fecha',
+				sortBy: 'fecha',
+				cellSx: { whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+				render: (g) => fechaVisible(g.fecha),
+			},
+			{
+				id: 'categoria',
+				header: 'Categoría',
+				render: (g) => g.categoria?.nombre ?? 'Categoría no disponible',
+			},
+			{
+				id: 'concepto',
+				header: 'Concepto / Descripción',
+				sortBy: 'concepto',
+				render: (g) => (
+					<>
+						<Typography variant="body2" sx={{ fontWeight: 600 }}>
+							{g.concepto}
+						</Typography>
+						{g.descripcion && (
+							<Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+								{g.descripcion}
+							</Typography>
+						)}
+					</>
+				),
+			},
+			{
+				id: 'monto',
+				header: 'Importe',
+				sortBy: 'monto',
+				align: 'right',
+				cellSx: { whiteSpace: 'nowrap', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+				render: (g) => monedaGasto(g.monto),
+			},
+			{
+				id: 'metodo_pago',
+				header: 'Medio de pago',
+				sortBy: 'metodo_pago',
+				cellSx: { whiteSpace: 'nowrap' },
+				render: (g) => (g.metodo_pago === 'efectivo' ? 'Efectivo' : 'Transferencia'),
+			},
+			{
+				id: 'referencia',
+				header: 'Referencia / Banco',
+				render: (g) => g.referencia_banco ?? '—',
+			},
+			{
+				id: 'estado',
+				header: 'Estado',
+				sortBy: 'estado',
+				render: (g) => (
+					<Chip
+						size="small"
+						label={g.estado === 'activo' ? 'Activo' : 'Anulado'}
+						color={g.estado === 'activo' ? 'success' : 'default'}
+					/>
+				),
+			},
+			{
+				id: 'acciones',
+				header: 'Acciones',
+				align: 'right',
+				cellSx: { whiteSpace: 'nowrap' },
+				render: (g) => (
+					<Stack
+						direction="row"
+						spacing={0.5}
+						useFlexGap
+						sx={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}
+					>
+						<Button size="small" variant="outlined" onClick={() => open(g.id)}>
+							Ver detalle
+						</Button>
+						{hoy.data && puedeEditarGasto(g, hoy.data) && (
+							<Button size="small" onClick={() => setEditing(g)}>
+								Editar
+							</Button>
+						)}
+						{hoy.data && puedeAnularGasto(g, hoy.data, perfil?.rol ?? '') && (
+							<Button size="small" color="error" onClick={() => setAnnulling(g)}>
+								Anular
+							</Button>
+						)}
+					</Stack>
+				),
+			},
+		];
 
 	return (
 		<Stack spacing={2.5}>
@@ -538,167 +614,58 @@ function Panel() {
 							{list.error.message}
 						</Alert>
 					) : (
-						<>
-							<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
-								<Table size="small" aria-label="Historial de gastos">
-									<TableHead>
-										<TableRow>
-											{headers.map(([label, field, align]) => (
-												<TableCell key={label} align={align}>
-													{field ? (
-														<TableSortLabel
-															active={filters.orden === field}
-															direction={
-																filters.orden === field && filters.ascendente ? 'asc' : 'desc'
-															}
-															onClick={() => sort(field)}
-														>
-															{label}
-														</TableSortLabel>
-													) : (
-														label
-													)}
-												</TableCell>
-											))}
-										</TableRow>
-									</TableHead>
-									<TableBody>
-										{list.isPending ? (
-											<TableRow>
-												<TableCell colSpan={8} sx={{ py: 5 }}>
-													<Stack
-														direction="row"
-														spacing={1.5}
-														sx={{ justifyContent: 'center', alignItems: 'center' }}
-													>
-														<CircularProgress size={20} />
-														<Typography variant="body2" color="text.secondary">
-															Cargando gastos…
-														</Typography>
-													</Stack>
-												</TableCell>
-											</TableRow>
-										) : !list.data?.gastos.length ? (
-											<TableRow>
-												<TableCell colSpan={8} sx={{ borderBottom: 0 }}>
-													<EmptyState
-														icon={<ReceiptOutlinedIcon />}
-														title={
-															hasAnyFilter
-																? 'No encontramos gastos con estos filtros'
-																: 'Todavía no hay gastos registrados'
-														}
-														description={
-															hasAnyFilter
-																? 'Probá ajustando el rango de fechas, la categoría o el texto de búsqueda.'
-																: 'Registrá los egresos del club para mantener actualizada la caja.'
-														}
-														action={
-															hasAnyFilter ? (
-																<Button variant="outlined" size="small" onClick={clearFilters}>
-																	Limpiar filtros
-																</Button>
-															) : hoy.data ? (
-																<Button
-																	variant="contained"
-																	size="small"
-																	startIcon={<AddOutlinedIcon />}
-																	onClick={() => setCreating(true)}
-																>
-																	Registrar gasto
-																</Button>
-															) : null
-														}
-													/>
-												</TableCell>
-											</TableRow>
-										) : (
-											list.data.gastos.map((g) => (
-												<TableRow key={g.id}>
-													<TableCell
-														sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
-													>
-														{fechaVisible(g.fecha)}
-													</TableCell>
-													<TableCell>{g.categoria?.nombre ?? 'Categoría no disponible'}</TableCell>
-													<TableCell>
-														<Typography variant="body2" sx={{ fontWeight: 600 }}>
-															{g.concepto}
-														</Typography>
-														{g.descripcion && (
-															<Typography
-																variant="caption"
-																color="text.secondary"
-																sx={{ display: 'block' }}
-															>
-																{g.descripcion}
-															</Typography>
-														)}
-													</TableCell>
-													<TableCell
-														align="right"
-														sx={{
-															whiteSpace: 'nowrap',
-															fontWeight: 600,
-															fontVariantNumeric: 'tabular-nums',
-														}}
-													>
-														{monedaGasto(g.monto)}
-													</TableCell>
-													<TableCell sx={{ whiteSpace: 'nowrap' }}>
-														{g.metodo_pago === 'efectivo' ? 'Efectivo' : 'Transferencia'}
-													</TableCell>
-													<TableCell>{g.referencia_banco ?? '—'}</TableCell>
-													<TableCell>
-														<Chip
-															size="small"
-															label={g.estado === 'activo' ? 'Activo' : 'Anulado'}
-															color={g.estado === 'activo' ? 'success' : 'default'}
-														/>
-													</TableCell>
-													<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-														<Stack
-															direction="row"
-															spacing={0.5}
-															useFlexGap
-															sx={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}
-														>
-															<Button size="small" variant="outlined" onClick={() => open(g.id)}>
-																Ver detalle
-															</Button>
-															{hoy.data && puedeEditarGasto(g, hoy.data) && (
-																<Button size="small" onClick={() => setEditing(g)}>
-																	Editar
-																</Button>
-															)}
-															{hoy.data && puedeAnularGasto(g, hoy.data, perfil?.rol ?? '') && (
-																<Button size="small" color="error" onClick={() => setAnnulling(g)}>
-																	Anular
-																</Button>
-															)}
-														</Stack>
-													</TableCell>
-												</TableRow>
-											))
-										)}
-									</TableBody>
-								</Table>
-							</TableContainer>
-							<TablePagination
-								component="div"
-								count={list.data?.total ?? 0}
-								page={Math.min(
-									filters.pagina,
-									Math.max(0, Math.ceil((list.data?.total ?? 0) / filters.limite) - 1),
-								)}
-								rowsPerPage={filters.limite}
-								rowsPerPageOptions={[20, 50, 100]}
-								onPageChange={(_, pagina) => setFilters((f) => ({ ...f, pagina }))}
-								onRowsPerPageChange={(e) => filter({ limite: Number(e.target.value) })}
-								labelRowsPerPage="Filas por página"
-								labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-							/>
-						</>
+						<DataTable
+							ariaLabel="Historial de gastos"
+							columns={columns}
+							rows={list.data?.gastos ?? []}
+							getRowKey={(g) => g.id}
+							loading={list.isPending}
+							loadingLabel="Cargando gastos…"
+							sort={{
+								field: filters.orden,
+								direction: filters.ascendente ? 'asc' : 'desc',
+								onSort: sort,
+							}}
+							fetching={list.isFetching && !list.isPending}
+							pagination={{
+								total: list.data?.total ?? 0,
+								page: filters.pagina,
+								rowsPerPage: filters.limite,
+								onPageChange: (pagina) => setFilters((f) => ({ ...f, pagina })),
+								onRowsPerPageChange: (limite) => filter({ limite }),
+							}}
+							emptyState={
+								<EmptyState
+									icon={<ReceiptOutlinedIcon />}
+									title={
+										hasAnyFilter
+											? 'No encontramos gastos con estos filtros'
+											: 'Todavía no hay gastos registrados'
+									}
+									description={
+										hasAnyFilter
+											? 'Probá ajustando el rango de fechas, la categoría o el texto de búsqueda.'
+											: 'Registrá los egresos del club para mantener actualizada la caja.'
+									}
+									action={
+										hasAnyFilter ? (
+											<Button variant="outlined" size="small" onClick={clearFilters}>
+												Limpiar filtros
+											</Button>
+										) : hoy.data ? (
+											<Button
+												variant="contained"
+												size="small"
+												startIcon={<AddOutlinedIcon />}
+												onClick={() => setCreating(true)}
+											>
+												Registrar gasto
+											</Button>
+										) : null
+									}
+								/>
+							}
+						/>
 					)}
 				</Stack>
 			</Paper>

@@ -7,24 +7,16 @@ import {
 	Box,
 	Button,
 	Chip,
-	CircularProgress,
 	Collapse,
 	InputAdornment,
 	MenuItem,
 	Paper,
 	Radio,
 	Stack,
-	Table,
-	TableBody,
-	TableCell,
-	TableContainer,
-	TableHead,
-	TablePagination,
-	TableRow,
-	TableSortLabel,
 	TextField,
 	Typography,
 } from '@mui/material';
+import { DataTable, type DataTableColumn } from '#shared/ui'
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -140,8 +132,9 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 		debouncedSearchTerm,
 		{ cacheScope, enabled: enabled && !filtering, estado, filtros },
 	);
-	const loading = !enabled || isPending || isFetching || filtering;
-	const result = !loading && !isError ? data : undefined;
+	const initialLoading = !enabled || isPending;
+	const updating = isFetching || filtering;
+	const result = enabled && !isError ? data : undefined;
 	const visibleSelected = result?.socios.find((socio) => socio.id === selectedSocio?.id);
 	const recent = recentSelection?.socio.id === selectedSocio?.id ? recentSelection : null;
 	const selected = enabled ? (visibleSelected ?? recent?.socio) : undefined;
@@ -175,15 +168,126 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 		}));
 	};
 
-	const cabecera = (texto: string, orden: CriteriosSocios['orden']) => (
-		<TableSortLabel
-			active={filtros.orden === orden}
-			direction={filtros.orden === orden ? filtros.direccion : 'asc'}
-			onClick={() => ordenar(orden)}
-		>
-			{texto}
-		</TableSortLabel>
-	);
+	const columns: readonly DataTableColumn<SocioReporte, CriteriosSocios['orden']>[] = 
+		[
+			{
+				id: 'sel',
+				header: 'Sel.',
+				headerSx: { width: 56 },
+				stopPropagation: true,
+				render: (socio) => (
+					<Radio
+						size="small"
+						name="socio-operativo"
+						checked={selected?.id === socio.id}
+						onChange={() => {
+							setSelectedSocio(socio);
+							setRecentSelection(null);
+						}}
+						slotProps={{
+							input: {
+								'aria-label': `Seleccionar a ${socio.apellido}, ${socio.nombre}, número ${socio.numero_socio}`,
+							},
+						}}
+					/>
+				),
+			},
+			{
+				id: 'socio',
+				header: 'Socio',
+				sortBy: 'apellido',
+				render: (socio) => (
+					<>
+						<Typography variant="body2" sx={{ fontWeight: 600 }}>
+							{socio.apellido}, {socio.nombre}
+						</Typography>
+						<Typography
+							variant="caption"
+							color="text.secondary"
+							sx={{ fontVariantNumeric: 'tabular-nums' }}
+						>
+							DNI {socio.dni}
+						</Typography>
+					</>
+				),
+			},
+			{
+				id: 'matricula',
+				header: 'Matrícula',
+				sortBy: 'numero_socio',
+				cellSx: { fontVariantNumeric: 'tabular-nums' },
+				render: (socio) => (
+					<Typography variant="body2" color="text.secondary">
+						#{socio.numero_socio}
+					</Typography>
+				),
+			},
+			{
+				id: 'estado',
+				header: 'Estado',
+				sortBy: 'estado',
+				render: (socio) => (
+					<Chip
+						size="small"
+						label={socio.estado === 'activo' ? 'Activo' : 'Inactivo'}
+						color={socio.estado === 'activo' ? 'success' : 'default'}
+					/>
+				),
+			},
+			{
+				id: 'pago',
+				header: (
+					<Stack direction="row" spacing={0.25} sx={{ alignItems: 'center' }}>
+						<span>Pago</span>
+						<InfoTooltip
+							label="Significado del estado de pago"
+							title="Al día: sin cuotas vencidas de más de 30 días. Moroso: registra al menos una cuota impaga con más de 30 días."
+						/>
+					</Stack>
+				),
+				render: (socio) => (
+					<Stack
+						direction="row"
+						spacing={0.75}
+						useFlexGap
+						sx={{ flexWrap: 'wrap', alignItems: 'center' }}
+					>
+						<Chip
+							size="small"
+							color={socio.es_moroso ? 'error' : 'success'}
+							label={socio.es_moroso ? 'Moroso' : 'Al día'}
+						/>
+						{socio.email_invalido && (
+							<Chip size="small" variant="outlined" color="warning" label="Correo inválido" />
+						)}
+					</Stack>
+				),
+			},
+			{
+				id: 'deuda',
+				header: 'Deuda pendiente',
+				sortBy: 'deuda_pendiente',
+				align: 'right',
+				getCellSx: (socio) => ({
+					whiteSpace: 'nowrap',
+					fontWeight: socio.deuda_pendiente > 0 ? 600 : 400,
+					color: socio.deuda_pendiente > 0 ? 'warning.main' : 'text.secondary',
+				}),
+				render: (socio) => monedaSocios.format(socio.deuda_pendiente),
+			},
+			{
+				id: 'acciones',
+				header: 'Acciones',
+				align: 'right',
+				cellSx: { whiteSpace: 'nowrap' },
+				stopPropagation: true,
+				render: (socio) => (
+					<Button size="small" variant="outlined" component={Link} to={`/socios/${socio.id}`}>
+						Ver ficha
+					</Button>
+				),
+			},
+		];
 
 	const filtroSnapshot: CriteriosSocios = {
 		...filtros,
@@ -523,8 +627,7 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 						sx={{ alignItems: { sm: 'center' }, justifyContent: 'space-between' }}
 					>
 						<Typography variant="body2" color="text.secondary">
-							{loading
-								? 'Consultando padrón de socios…'
+							{initialLoading ? 'Consultando padrón de socios…'
 								: `${totalSocios} ${totalSocios === 1 ? 'socio encontrado' : 'socios encontrados'}. Seleccioná una fila para inscribir rápido.`}
 						</Typography>
 						<ExportGridButton<SocioReporte, CriteriosSocios>
@@ -533,7 +636,7 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 							orden={{ campo: filtros.orden, direccion: filtros.direccion }}
 							columnas={columnasSocios}
 							claveFila={(s) => s.id}
-							disabled={loading || isError || !perfil}
+							disabled={initialLoading || updating || isError || !perfil}
 							obtenerPagina={async ({ filtro, pagina, tamanoPagina, version, signal }) => {
 								const p = await getSociosReporte(
 									{ ...filtro, pagina: pagina - 1, limite: tamanoPagina },
@@ -545,209 +648,83 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 						/>
 					</Stack>
 
-					{loading ? (
-						<Stack
-							direction="row"
-							spacing={1.5}
-							role="status"
-							sx={{ py: 5, justifyContent: 'center', alignItems: 'center' }}
-						>
-							<CircularProgress size={20} aria-label="Cargando socios" />
-							<Typography variant="body2" color="text.secondary">
-								Cargando socios…
-							</Typography>
-						</Stack>
-					) : isError ? (
-						<Alert
-							severity="error"
-							action={
-								<Button size="small" color="inherit" onClick={() => void refetch()}>
-									Reintentar
-								</Button>
-							}
-						>
-							No pudimos cargar los socios. Revisá la conexión y volvé a intentar.
-						</Alert>
-					) : result ? (
-						result.socios.length === 0 ? (
-							<EmptyState
-								icon={<PeopleOutlineOutlinedIcon />}
-								title={
-									hasAnyFilter
-										? 'No encontramos socios con esos filtros'
-										: 'Todavía no hay socios cargados'
-								}
-								description={
-									hasAnyFilter
-										? 'Probá cambiando el estado, el deporte o el texto de búsqueda.'
-										: 'Registrá el primer socio del club para comenzar a gestionar actividades y cuotas.'
-								}
-								action={
-									hasAnyFilter ? (
-										<Button variant="outlined" size="small" onClick={limpiarFiltros}>
-											Limpiar filtros
+					{isError ? (
+								<Alert
+									severity="error"
+									action={
+										<Button size="small" color="inherit" onClick={() => void refetch()}>
+											Reintentar
 										</Button>
-									) : (
-										<Button
-											variant="contained"
-											size="small"
-											startIcon={<AddIcon />}
-											onClick={() => setCreateOpen(true)}
-										>
-											Nuevo socio
-										</Button>
-									)
-								}
-							/>
-						) : (
-							<>
-								<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
-									<Table size="small" aria-label="Listado de socios">
-										<TableHead>
-											<TableRow>
-												<TableCell sx={{ width: 56 }}>Sel.</TableCell>
-												<TableCell>{cabecera('Socio', 'apellido')}</TableCell>
-												<TableCell>{cabecera('Matrícula', 'numero_socio')}</TableCell>
-												<TableCell>{cabecera('Estado', 'estado')}</TableCell>
-												<TableCell>
-													<Stack direction="row" spacing={0.25} sx={{ alignItems: 'center' }}>
-														<span>Pago</span>
-														<InfoTooltip
-															label="Significado del estado de pago"
-															title="Al día: sin cuotas vencidas de más de 30 días. Moroso: registra al menos una cuota impaga con más de 30 días."
-														/>
-													</Stack>
-												</TableCell>
-												<TableCell align="right">
-													{cabecera('Deuda pendiente', 'deuda_pendiente')}
-												</TableCell>
-												<TableCell align="right">Acciones</TableCell>
-											</TableRow>
-										</TableHead>
-										<TableBody>
-											{result.socios.map((socio) => (
-												<TableRow
-													key={socio.id}
-													hover
-													selected={selected?.id === socio.id}
-													onClick={() => {
-														setSelectedSocio(socio);
-														setRecentSelection(null);
-													}}
-													sx={{ cursor: 'pointer' }}
-												>
-													<TableCell onClick={(e) => e.stopPropagation()}>
-														<Radio
-															size="small"
-															name="socio-operativo"
-															checked={selected?.id === socio.id}
-															onChange={() => {
-																setSelectedSocio(socio);
-																setRecentSelection(null);
-															}}
-															slotProps={{
-																input: {
-																	'aria-label': `Seleccionar a ${socio.apellido}, ${socio.nombre}, número ${socio.numero_socio}`,
-																},
-															}}
-														/>
-													</TableCell>
-													<TableCell>
-														<Typography variant="body2" sx={{ fontWeight: 600 }}>
-															{socio.apellido}, {socio.nombre}
-														</Typography>
-														<Typography
-															variant="caption"
-															color="text.secondary"
-															sx={{ fontVariantNumeric: 'tabular-nums' }}
-														>
-															DNI {socio.dni}
-														</Typography>
-													</TableCell>
-													<TableCell sx={{ fontVariantNumeric: 'tabular-nums' }}>
-														<Typography variant="body2" color="text.secondary">
-															#{socio.numero_socio}
-														</Typography>
-													</TableCell>
-													<TableCell>
-														<Chip
-															size="small"
-															label={socio.estado === 'activo' ? 'Activo' : 'Inactivo'}
-															color={socio.estado === 'activo' ? 'success' : 'default'}
-														/>
-													</TableCell>
-													<TableCell>
-														<Stack
-															direction="row"
-															spacing={0.75}
-															useFlexGap
-															sx={{ flexWrap: 'wrap', alignItems: 'center' }}
-														>
-															<Chip
-																size="small"
-																color={socio.es_moroso ? 'error' : 'success'}
-																label={socio.es_moroso ? 'Moroso' : 'Al día'}
-															/>
-															{socio.email_invalido && (
-																<Chip
-																	size="small"
-																	variant="outlined"
-																	color="warning"
-																	label="Correo inválido"
-																/>
-															)}
-														</Stack>
-													</TableCell>
-													<TableCell
-														align="right"
-														sx={{
-															whiteSpace: 'nowrap',
-															fontWeight: socio.deuda_pendiente > 0 ? 600 : 400,
-															color: socio.deuda_pendiente > 0 ? 'warning.main' : 'text.secondary',
-														}}
-													>
-														{monedaSocios.format(socio.deuda_pendiente)}
-													</TableCell>
-													<TableCell
-														align="right"
-														sx={{ whiteSpace: 'nowrap' }}
-														onClick={(e) => e.stopPropagation()}
-													>
-														<Button
-															size="small"
-															variant="outlined"
-															component={Link}
-															to={`/socios/${socio.id}`}
-														>
-															Ver ficha
-														</Button>
-													</TableCell>
-												</TableRow>
-											))}
-										</TableBody>
-									</Table>
-								</TableContainer>
-								<TablePagination
-									component="div"
-									count={result.total}
-									page={Math.min(page - 1, Math.max(0, Math.ceil(result.total / pageSize) - 1))}
-									rowsPerPage={pageSize}
-									rowsPerPageOptions={[20, 50, 100]}
-									onPageChange={(_, nextPage) => {
-										clearSelection();
-										setPage(nextPage + 1);
+									}
+								>
+									No pudimos cargar los socios. Revisá la conexión y volvé a intentar.
+								</Alert>
+							) : (
+								<DataTable
+									ariaLabel="Listado de socios"
+									columns={columns}
+									rows={result?.socios ?? []}
+									getRowKey={(s) => s.id}
+									loading={initialLoading}
+									fetching={updating && !initialLoading}
+									sort={{
+										field: filtros.orden,
+										direction: filtros.direccion,
+										onSort: ordenar,
 									}}
-									onRowsPerPageChange={(event) => {
-										clearSelection();
-										setPage(1);
-										setPageSize(Number(event.target.value));
+									onRowClick={(socio) => {
+										setSelectedSocio(socio);
+										setRecentSelection(null);
 									}}
-									labelRowsPerPage="Socios por página"
-									labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
+									isRowSelected={(socio) => selected?.id === socio.id}
+									pagination={{
+										total: totalSocios,
+										page: page - 1,
+										rowsPerPage: pageSize,
+										labelRowsPerPage: 'Socios por página',
+										onPageChange: (nextPage) => {
+											clearSelection();
+											setPage(nextPage + 1);
+										},
+										onRowsPerPageChange: (nextSize) => {
+											clearSelection();
+											setPage(1);
+											setPageSize(nextSize);
+										},
+									}}
+									emptyState={
+										<EmptyState
+											icon={<PeopleOutlineOutlinedIcon />}
+											title={
+												hasAnyFilter
+													? 'No encontramos socios con esos filtros'
+													: 'Todavía no hay socios cargados'
+											}
+											description={
+												hasAnyFilter
+													? 'Probá cambiando el estado, el deporte o el texto de búsqueda.'
+													: 'Registrá el primer socio del club para comenzar a gestionar actividades y cuotas.'
+											}
+											action={
+												hasAnyFilter ? (
+													<Button variant="outlined" size="small" onClick={limpiarFiltros}>
+														Limpiar filtros
+													</Button>
+												) : (
+													<Button
+														variant="contained"
+														size="small"
+														startIcon={<AddIcon />}
+														onClick={() => setCreateOpen(true)}
+													>
+														Nuevo socio
+													</Button>
+												)
+											}
+										/>
+									}
 								/>
-							</>
-						)
-					) : null}
+							)}
 				</Stack>
 			</Paper>
 

@@ -1,4 +1,4 @@
-import { leerCobranza } from '#shared/api/cobranza-read.api';
+import { leerCobranza } from '#shared/api';
 import type { CriteriosCobranza } from '#shared/types/cobranza';
 export const getCuotasCobranza = (
 	criterios: Partial<CriteriosCobranza>,

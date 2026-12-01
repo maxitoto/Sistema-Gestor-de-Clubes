@@ -10,8 +10,7 @@ import {
 	RequestGeneration,
 	SessionActivity,
 } from '#entities/session';
-import { requestLogin } from '#shared/api/access.api';
-import { clearStoredSession, supabase } from '#shared/api/supabaseClient';
+import { clearStoredSession, requestLogin, supabase } from '#shared/api';
 import type { Tables } from '#shared/types';
 
 export function AuthProvider({ children }: { children: ReactNode }) {

@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { requestRecovery } from '#shared/api/access.api';
+import { requestRecovery } from '#shared/api';
 
 export function RecoverPasswordForm() {
 	const [email, setEmail] = useState('');
