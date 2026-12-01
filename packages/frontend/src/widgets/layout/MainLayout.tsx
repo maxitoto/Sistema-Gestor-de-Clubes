@@ -313,7 +313,10 @@ export const MainLayout = () => {
 					>
 						<IconButton
 							aria-label="Abrir menú"
-							onClick={() => setMobileOpen(true)}
+							onClick={(event) => {
+								event.currentTarget.blur();
+								setMobileOpen(true);
+							}}
 							sx={{ display: { md: 'none' }, mr: 0.5 }}
 						>
 							<MenuIcon />
@@ -340,7 +343,11 @@ export const MainLayout = () => {
 							aria-label="Abrir menú de mi cuenta"
 							aria-haspopup="menu"
 							aria-expanded={Boolean(accountAnchor)}
-							onClick={(event) => setAccountAnchor(event.currentTarget)}
+							onClick={(event) => {
+									event.currentTarget.blur();
+									setAccountAnchor(event.currentTarget);
+								}
+							}
 							sx={{
 								bgcolor: 'transparent',
 								color: 'inherit',
@@ -408,7 +415,11 @@ export const MainLayout = () => {
 							<MenuItem
 								component={NavLink}
 								to="/cambiar-contrasena"
-								onClick={() => setAccountAnchor(null)}
+								onClick={(event) => {
+										event.currentTarget.blur();
+										setAccountAnchor(null);
+									}
+								}
 								sx={{ gap: 1.25, py: 1 }}
 							>
 								<VpnKeyOutlinedIcon fontSize="small" color="action" />
@@ -416,7 +427,8 @@ export const MainLayout = () => {
 							</MenuItem>
 							<MenuItem
 								disabled={isSigningOut}
-								onClick={() => {
+								onClick={(event) => {
+									event.currentTarget.blur();
 									setAccountAnchor(null);
 									void logout();
 								}}
