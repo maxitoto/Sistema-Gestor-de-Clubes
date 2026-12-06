@@ -1,5 +1,5 @@
 // src/modules/socios/api/socios.api.ts
-import { supabase, leerGrillaReporte, type OpcionesReporte } from '#shared/api';
+import { leerGrillaReporte, type OpcionesReporte, supabase } from '#shared/api';
 import type { TablesInsert } from '#shared/types';
 import {
 	type CriteriosSocios,

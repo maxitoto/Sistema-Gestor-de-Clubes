@@ -344,10 +344,9 @@ export const MainLayout = () => {
 							aria-haspopup="menu"
 							aria-expanded={Boolean(accountAnchor)}
 							onClick={(event) => {
-									event.currentTarget.blur();
-									setAccountAnchor(event.currentTarget);
-								}
-							}
+								event.currentTarget.blur();
+								setAccountAnchor(event.currentTarget);
+							}}
 							sx={{
 								bgcolor: 'transparent',
 								color: 'inherit',
@@ -416,10 +415,9 @@ export const MainLayout = () => {
 								component={NavLink}
 								to="/cambiar-contrasena"
 								onClick={(event) => {
-										event.currentTarget.blur();
-										setAccountAnchor(null);
-									}
-								}
+									event.currentTarget.blur();
+									setAccountAnchor(null);
+								}}
 								sx={{ gap: 1.25, py: 1 }}
 							>
 								<VpnKeyOutlinedIcon fontSize="small" color="action" />

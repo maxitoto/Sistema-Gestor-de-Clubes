@@ -8,8 +8,15 @@ let cached: {
 	client: SupabaseClient<Database>;
 } | null = null;
 
-/** Captura la identidad que autorizó la acción, sin reutilizar una sesión mutable al enviar. */
-/** Update: Reutiliza un cliente con el JWT congelado del actor mientras el token no cambie. */
+/**
+ * Reutiliza una única instancia de cliente con el JWT congelado del actor mientras no cambien
+ * identidad ni token. El `signal` cancela la verificación de sesión; cada consulta PostgREST o
+ * invocación de Edge Function debe propagar su propio `signal` para cancelar peticiones en vuelo.
+ */
+export function clearHumanRequestClient() {
+	cached = null;
+}
+
 export async function createHumanRequestClient(actorId: string, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const {
@@ -40,7 +47,7 @@ export async function createHumanRequestClient(actorId: string, signal?: AbortSi
 			persistSession: false,
 			autoRefreshToken: false,
 			detectSessionInUrl: false,
-			storageKey: 'club-human-request',
+			storageKey: `club-human-request-${crypto.randomUUID()}`,
 		},
 		global: {
 			headers: { Authorization: `Bearer ${session.access_token}` },

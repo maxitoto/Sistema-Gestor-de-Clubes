@@ -1,4 +1,5 @@
 import {
+	Box,
 	CircularProgress,
 	LinearProgress,
 	Stack,
@@ -13,7 +14,6 @@ import {
 	TableSortLabel,
 	type Theme,
 	Typography,
-	Box
 } from '@mui/material';
 import type { ReactNode } from 'react';
 
@@ -77,10 +77,13 @@ export function DataTable<T, SortField extends string = string>({
 	onRowClick,
 	isRowSelected,
 	minWidth,
-	getRowSx
+	getRowSx,
 }: DataTableProps<T, SortField>) {
 	const safePage = pagination
-		? Math.min(pagination.page, Math.max(0, Math.ceil(pagination.total / pagination.rowsPerPage) - 1))
+		? Math.min(
+				pagination.page,
+				Math.max(0, Math.ceil(pagination.total / pagination.rowsPerPage) - 1),
+			)
 		: 0;
 
 	return (
@@ -89,7 +92,14 @@ export function DataTable<T, SortField extends string = string>({
 				{fetching && (
 					<LinearProgress
 						aria-label={`Actualizando ${ariaLabel.toLowerCase()}`}
-						sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, borderRadius: '6px 6px 0 0' }}
+						sx={{
+							position: 'absolute',
+							top: 0,
+							left: 0,
+							right: 0,
+							zIndex: 1,
+							borderRadius: '6px 6px 0 0',
+						}}
 					/>
 				)}
 				<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
@@ -143,12 +153,10 @@ export function DataTable<T, SortField extends string = string>({
 										hover={Boolean(onRowClick)}
 										selected={isRowSelected?.(row) ?? false}
 										onClick={onRowClick ? () => onRowClick(row) : undefined}
-										sx={
-											{
-												...(onRowClick ? { cursor: 'pointer' } : {}),
-												...(getRowSx ? getRowSx(row) : {}),
-											}
-										}
+										sx={{
+											...(onRowClick ? { cursor: 'pointer' } : {}),
+											...(getRowSx ? getRowSx(row) : {}),
+										}}
 									>
 										{columns.map((col) => (
 											<TableCell
@@ -166,7 +174,7 @@ export function DataTable<T, SortField extends string = string>({
 						</TableBody>
 					</Table>
 				</TableContainer>
-			</Box>			
+			</Box>
 			{pagination && (
 				<TablePagination
 					component="div"

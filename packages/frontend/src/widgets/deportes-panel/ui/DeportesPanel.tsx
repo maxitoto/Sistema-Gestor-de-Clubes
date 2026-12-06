@@ -12,7 +12,6 @@ import {
 	Stack,
 	Typography,
 } from '@mui/material';
-import { EmptyState, PageHeader, DataTable, type DataTableColumn  } from '#shared/ui';
 import { useEffect, useState } from 'react';
 import { type Categoria, useCategorias } from '#entities/categoria';
 import { type Deporte, useDeportes } from '#entities/deporte';
@@ -22,7 +21,7 @@ import { CreateDeporteDialog } from '#features/create-deporte';
 import { type CatalogoBajaTarget, DeactivateCatalogoDialog } from '#features/deactivate-catalogo';
 import { EditCategoriaDialog } from '#features/edit-categoria';
 import { EditDeporteDialog } from '#features/edit-deporte';
-
+import { DataTable, type DataTableColumn, EmptyState, PageHeader } from '#shared/ui';
 
 const formatArancel = (value: number) =>
 	new Intl.NumberFormat('es-AR', {
@@ -90,71 +89,70 @@ function Catalogo() {
 		}
 	};
 
-	const categoriaColumns: readonly DataTableColumn<Categoria>[] = 
-		[
-			{
-				id: 'nombre',
-				header: 'Categoría',
-				cellSx: { fontWeight: 600 },
-				render: (c) => c.nombre,
-			},
-			{
-				id: 'arancel',
-				header: 'Arancel mensual',
-				align: 'right',
-				cellSx: { whiteSpace: 'nowrap', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
-				render: (c) => formatArancel(c.arancel_mensual),
-			},
-			{
-				id: 'edad',
-				header: 'Rango de edad',
-				cellSx: { whiteSpace: 'nowrap' },
-				render: (c) => formatEdadRango(c.edad_min, c.edad_max),
-			},
-			{
-				id: 'estado',
-				header: 'Estado',
-				render: (c) => (
-					<Chip
+	const categoriaColumns: readonly DataTableColumn<Categoria>[] = [
+		{
+			id: 'nombre',
+			header: 'Categoría',
+			cellSx: { fontWeight: 600 },
+			render: (c) => c.nombre,
+		},
+		{
+			id: 'arancel',
+			header: 'Arancel mensual',
+			align: 'right',
+			cellSx: { whiteSpace: 'nowrap', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+			render: (c) => formatArancel(c.arancel_mensual),
+		},
+		{
+			id: 'edad',
+			header: 'Rango de edad',
+			cellSx: { whiteSpace: 'nowrap' },
+			render: (c) => formatEdadRango(c.edad_min, c.edad_max),
+		},
+		{
+			id: 'estado',
+			header: 'Estado',
+			render: (c) => (
+				<Chip
+					size="small"
+					label={c.estado === 'activo' ? 'Activa' : 'Inactiva'}
+					color={c.estado === 'activo' ? 'success' : 'default'}
+				/>
+			),
+		},
+		{
+			id: 'acciones',
+			header: 'Acciones',
+			align: 'right',
+			cellSx: { whiteSpace: 'nowrap' },
+			render: (c) => (
+				<Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
+					<Button
 						size="small"
-						label={c.estado === 'activo' ? 'Activa' : 'Inactiva'}
-						color={c.estado === 'activo' ? 'success' : 'default'}
-					/>
-				),
-			},
-			{
-				id: 'acciones',
-				header: 'Acciones',
-				align: 'right',
-				cellSx: { whiteSpace: 'nowrap' },
-				render: (c) => (
-					<Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
+						variant="outlined"
+						aria-label={`Editar categoría ${c.nombre}`}
+						disabled={!enabled}
+						onClick={() =>
+							selected && setEditCategoria({ registro: c, deporteNombre: selected.nombre })
+						}
+					>
+						Editar
+					</Button>
+					{c.estado === 'activo' && (
 						<Button
 							size="small"
-							variant="outlined"
-							aria-label={`Editar categoría ${c.nombre}`}
+							color="error"
+							aria-label={`Dar de baja categoría ${c.nombre}`}
 							disabled={!enabled}
-							onClick={() =>
-								selected && setEditCategoria({ registro: c, deporteNombre: selected.nombre })
-							}
+							onClick={() => setBajaTarget({ tipo: 'categoria', registro: c })}
 						>
-							Editar
+							Dar de baja
 						</Button>
-						{c.estado === 'activo' && (
-							<Button
-								size="small"
-								color="error"
-								aria-label={`Dar de baja categoría ${c.nombre}`}
-								disabled={!enabled}
-								onClick={() => setBajaTarget({ tipo: 'categoria', registro: c })}
-							>
-								Dar de baja
-							</Button>
-						)}
-					</Stack>
-				),
-			},
-		];
+					)}
+				</Stack>
+			),
+		},
+	];
 
 	return (
 		<Stack spacing={3}>
@@ -431,7 +429,9 @@ function Catalogo() {
 									deporteNombre={selected.nombre}
 									onClose={() => setCreateCategoria(false)}
 									onCreated={(categoria) =>
-										setSuccess(`Categoría ${categoria.nombre} creada y disponible para inscripción.`)
+										setSuccess(
+											`Categoría ${categoria.nombre} creada y disponible para inscripción.`,
+										)
 									}
 								/>
 							)}
