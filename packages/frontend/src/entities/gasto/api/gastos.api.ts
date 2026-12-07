@@ -1,4 +1,9 @@
-import { createHumanRequestClient, supabase, leerGrillaReporte, type OpcionesReporte } from '#shared/api';
+import {
+	createHumanRequestClient,
+	leerGrillaReporte,
+	type OpcionesReporte,
+	supabase,
+} from '#shared/api';
 import { rangoDiasCorreo } from '#shared/lib/comunicaciones';
 import { parseGasto } from '../model/gastoContract';
 export interface DatosGasto {
@@ -85,10 +90,11 @@ export async function registrarGasto(
 	signal?: AbortSignal,
 ) {
 	const client = await createHumanRequestClient(actorId, signal);
-	const { data, error, status } = await client.rpc('registrar_gasto_idempotente', {
+	const query = client.rpc('registrar_gasto_idempotente', {
 		p_solicitud: solicitud,
 		p_datos: { ...datos },
 	});
+	const { data, error, status } = await (signal ? query.abortSignal(signal) : query);
 	if (error) {
 		throw Object.assign(error, { status });
 	}
@@ -116,7 +122,7 @@ export async function actualizarGasto(
 	signal?: AbortSignal,
 ) {
 	const client = await createHumanRequestClient(actorId, signal);
-	const { data, error, status } = await client
+	const query = client
 		.from('gastos')
 		.update({
 			categoria_id: datos.categoria_id,
@@ -128,8 +134,8 @@ export async function actualizarGasto(
 			descripcion: datos.descripcion,
 		})
 		.eq('id', id)
-		.select('id')
-		.maybeSingle();
+		.select('id');
+	const { data, error, status } = await (signal ? query.abortSignal(signal) : query).maybeSingle();
 	if (error) {
 		throw Object.assign(error, { status });
 	}
@@ -147,7 +153,8 @@ export async function anularGasto(
 	signal?: AbortSignal,
 ) {
 	const client = await createHumanRequestClient(actorId, signal);
-	const { error, status } = await client.rpc('anular_gasto', { p_gasto_id: id, p_motivo: motivo });
+	const query = client.rpc('anular_gasto', { p_gasto_id: id, p_motivo: motivo });
+	const { error, status } = await (signal ? query.abortSignal(signal) : query);
 	if (error) {
 		throw Object.assign(error, { status });
 	}

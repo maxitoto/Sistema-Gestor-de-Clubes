@@ -10,7 +10,7 @@ import {
 	RequestGeneration,
 	SessionActivity,
 } from '#entities/session';
-import { clearStoredSession, requestLogin, supabase } from '#shared/api';
+import { clearHumanRequestClient, clearStoredSession, requestLogin, supabase } from '#shared/api';
 import type { Tables } from '#shared/types';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -34,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const loginGenerationRef = useRef(new RequestGeneration());
 
 	const clearProtectedData = useCallback(() => {
+		clearHumanRequestClient();
 		void queryClient.cancelQueries();
 		queryClient.clear();
 		setEpoch((value) => value + 1);

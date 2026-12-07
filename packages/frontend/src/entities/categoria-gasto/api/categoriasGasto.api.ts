@@ -71,11 +71,11 @@ export async function crearCategoriaGasto(
 	signal?: AbortSignal,
 ) {
 	const client = await createHumanRequestClient(actorId, signal);
-	const { data, error, status } = await client
+	const query = client
 		.from('categorias_gasto')
 		.insert({ nombre: payload.nombre, descripcion: payload.descripcion })
-		.select(columns)
-		.single();
+		.select(columns);
+	const { data, error, status } = await (signal ? query.abortSignal(signal) : query).single();
 	if (error) {
 		throw Object.assign(error, { status });
 	}
@@ -88,12 +88,12 @@ export async function actualizarCategoriaGasto(
 	signal?: AbortSignal,
 ) {
 	const client = await createHumanRequestClient(actorId, signal);
-	const { data, error, status } = await client
+	const query = client
 		.from('categorias_gasto')
 		.update({ nombre: payload.nombre, descripcion: payload.descripcion })
 		.eq('id', id)
-		.select(columns)
-		.single();
+		.select(columns);
+	const { data, error, status } = await (signal ? query.abortSignal(signal) : query).single();
 	if (error) {
 		throw Object.assign(error, { status });
 	}
@@ -101,13 +101,13 @@ export async function actualizarCategoriaGasto(
 }
 export async function darBajaCategoriaGasto(id: string, actorId: string, signal?: AbortSignal) {
 	const client = await createHumanRequestClient(actorId, signal);
-	const { data, error, status } = await client
+	const query = client
 		.from('categorias_gasto')
 		.update({ estado: 'inactivo' })
 		.eq('id', id)
 		.eq('estado', 'activo')
-		.select(columns)
-		.single();
+		.select(columns);
+	const { data, error, status } = await (signal ? query.abortSignal(signal) : query).single();
 	if (error) {
 		throw Object.assign(error, { status });
 	}

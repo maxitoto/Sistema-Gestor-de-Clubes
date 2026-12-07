@@ -1,4 +1,5 @@
 import {
+	Box,
 	CircularProgress,
 	LinearProgress,
 	Stack,
@@ -13,7 +14,6 @@ import {
 	TableSortLabel,
 	type Theme,
 	Typography,
-	Box
 } from '@mui/material';
 import type { ReactNode } from 'react';
 
@@ -77,40 +77,62 @@ export function DataTable<T, SortField extends string = string>({
 	onRowClick,
 	isRowSelected,
 	minWidth,
-	getRowSx
+	getRowSx,
 }: DataTableProps<T, SortField>) {
 	const safePage = pagination
-		? Math.min(pagination.page, Math.max(0, Math.ceil(pagination.total / pagination.rowsPerPage) - 1))
+		? Math.min(
+				pagination.page,
+				Math.max(0, Math.ceil(pagination.total / pagination.rowsPerPage) - 1),
+			)
 		: 0;
+	const showFetching = fetching && !loading;
+	const showPagination = Boolean(pagination && !loading && pagination.total > 0);
 
 	return (
 		<>
-			<Box sx={{ position: 'relative' }}>
-				{fetching && (
+			<Box
+				sx={{
+					position: 'relative',
+					border: 1,
+					borderColor: 'divider',
+					borderRadius: 1.5,
+					overflow: 'hidden',
+				}}
+			>
+				{showFetching && (
 					<LinearProgress
 						aria-label={`Actualizando ${ariaLabel.toLowerCase()}`}
-						sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, borderRadius: '6px 6px 0 0' }}
+						sx={{
+							position: 'absolute',
+							top: 0,
+							left: 0,
+							right: 0,
+							zIndex: 1,
+						}}
 					/>
 				)}
-				<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
+				<TableContainer>
 					<Table size="small" aria-label={ariaLabel} sx={minWidth ? { minWidth } : undefined}>
 						<TableHead>
 							<TableRow>
-								{columns.map((col) => (
-									<TableCell key={col.id} align={col.align} sx={col.headerSx}>
-										{col.sortBy && sort ? (
-											<TableSortLabel
-												active={sort.field === col.sortBy}
-												direction={sort.field === col.sortBy ? sort.direction : 'asc'}
-												onClick={() => sort.onSort(col.sortBy as SortField)}
-											>
-												{col.header}
-											</TableSortLabel>
-										) : (
-											col.header
-										)}
-									</TableCell>
-								))}
+								{columns.map((col) => {
+									const sortBy = col.sortBy;
+									return (
+										<TableCell key={col.id} align={col.align} sx={col.headerSx}>
+											{sortBy && sort ? (
+												<TableSortLabel
+													active={sort.field === sortBy}
+													direction={sort.field === sortBy ? sort.direction : 'asc'}
+													onClick={() => sort.onSort(sortBy)}
+												>
+													{col.header}
+												</TableSortLabel>
+											) : (
+												col.header
+											)}
+										</TableCell>
+									);
+								})}
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -137,37 +159,38 @@ export function DataTable<T, SortField extends string = string>({
 									</TableCell>
 								</TableRow>
 							) : (
-								rows.map((row) => (
-									<TableRow
-										key={getRowKey(row)}
-										hover={Boolean(onRowClick)}
-										selected={isRowSelected?.(row) ?? false}
-										onClick={onRowClick ? () => onRowClick(row) : undefined}
-										sx={
-											{
-												...(onRowClick ? { cursor: 'pointer' } : {}),
-												...(getRowSx ? getRowSx(row) : {}),
-											}
-										}
-									>
-										{columns.map((col) => (
-											<TableCell
-												key={col.id}
-												align={col.align}
-												sx={col.getCellSx ? col.getCellSx(row) : col.cellSx}
-												onClick={col.stopPropagation ? (e) => e.stopPropagation() : undefined}
-											>
-												{col.render(row)}
-											</TableCell>
-										))}
-									</TableRow>
-								))
+								rows.map((row) => {
+									const extraSx = getRowSx?.(row);
+									return (
+										<TableRow
+											key={getRowKey(row)}
+											hover={Boolean(onRowClick)}
+											selected={isRowSelected?.(row) ?? false}
+											onClick={onRowClick ? () => onRowClick(row) : undefined}
+											sx={[
+												onRowClick ? { cursor: 'pointer' } : false,
+												...(Array.isArray(extraSx) ? extraSx : extraSx ? [extraSx] : []),
+											]}
+										>
+											{columns.map((col) => (
+												<TableCell
+													key={col.id}
+													align={col.align}
+													sx={col.getCellSx ? col.getCellSx(row) : col.cellSx}
+													onClick={col.stopPropagation ? (e) => e.stopPropagation() : undefined}
+												>
+													{col.render(row)}
+												</TableCell>
+											))}
+										</TableRow>
+									);
+								})
 							)}
 						</TableBody>
 					</Table>
 				</TableContainer>
-			</Box>			
-			{pagination && (
+			</Box>
+			{showPagination && pagination && (
 				<TablePagination
 					component="div"
 					count={pagination.total}

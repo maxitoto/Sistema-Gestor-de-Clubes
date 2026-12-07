@@ -21,7 +21,6 @@ import {
 	TextField,
 	Typography,
 } from '@mui/material';
-import { DataTable, type DataTableColumn } from '#shared/ui'
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -45,8 +44,8 @@ import { EditGastoDialog } from '#features/edit-gasto';
 import { type ColumnaExportacion, ExportGridButton } from '#features/export-grid';
 import { GastoEvidencia } from '#features/gasto-evidencia';
 import { rangoDiasCorreo } from '#shared/lib/comunicaciones';
-import { DateRangePresets, EmptyState } from '#shared/ui';
 import { useDebounce } from '#shared/lib/useDebounce';
+import { DataTable, type DataTableColumn, DateRangePresets, EmptyState } from '#shared/ui';
 
 const ESTADO_PILLS = [
 	{ value: 'todos', label: 'Todos' },
@@ -254,98 +253,97 @@ function Panel() {
 	const selectedCategoryExists =
 		!filters.categoriaId || (categories.data?.some((c) => c.id === filters.categoriaId) ?? false);
 
-	const columns: readonly DataTableColumn<Gasto, FiltrosGasto['orden']>[] = 
-		[
-			{
-				id: 'fecha',
-				header: 'Fecha',
-				sortBy: 'fecha',
-				cellSx: { whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
-				render: (g) => fechaVisible(g.fecha),
-			},
-			{
-				id: 'categoria',
-				header: 'Categoría',
-				render: (g) => g.categoria?.nombre ?? 'Categoría no disponible',
-			},
-			{
-				id: 'concepto',
-				header: 'Concepto / Descripción',
-				sortBy: 'concepto',
-				render: (g) => (
-					<>
-						<Typography variant="body2" sx={{ fontWeight: 600 }}>
-							{g.concepto}
+	const columns: readonly DataTableColumn<Gasto, FiltrosGasto['orden']>[] = [
+		{
+			id: 'fecha',
+			header: 'Fecha',
+			sortBy: 'fecha',
+			cellSx: { whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+			render: (g) => fechaVisible(g.fecha),
+		},
+		{
+			id: 'categoria',
+			header: 'Categoría',
+			render: (g) => g.categoria?.nombre ?? 'Categoría no disponible',
+		},
+		{
+			id: 'concepto',
+			header: 'Concepto / Descripción',
+			sortBy: 'concepto',
+			render: (g) => (
+				<>
+					<Typography variant="body2" sx={{ fontWeight: 600 }}>
+						{g.concepto}
+					</Typography>
+					{g.descripcion && (
+						<Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+							{g.descripcion}
 						</Typography>
-						{g.descripcion && (
-							<Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-								{g.descripcion}
-							</Typography>
-						)}
-					</>
-				),
-			},
-			{
-				id: 'monto',
-				header: 'Importe',
-				sortBy: 'monto',
-				align: 'right',
-				cellSx: { whiteSpace: 'nowrap', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
-				render: (g) => monedaGasto(g.monto),
-			},
-			{
-				id: 'metodo_pago',
-				header: 'Medio de pago',
-				sortBy: 'metodo_pago',
-				cellSx: { whiteSpace: 'nowrap' },
-				render: (g) => (g.metodo_pago === 'efectivo' ? 'Efectivo' : 'Transferencia'),
-			},
-			{
-				id: 'referencia',
-				header: 'Referencia / Banco',
-				render: (g) => g.referencia_banco ?? '—',
-			},
-			{
-				id: 'estado',
-				header: 'Estado',
-				sortBy: 'estado',
-				render: (g) => (
-					<Chip
-						size="small"
-						label={g.estado === 'activo' ? 'Activo' : 'Anulado'}
-						color={g.estado === 'activo' ? 'success' : 'default'}
-					/>
-				),
-			},
-			{
-				id: 'acciones',
-				header: 'Acciones',
-				align: 'right',
-				cellSx: { whiteSpace: 'nowrap' },
-				render: (g) => (
-					<Stack
-						direction="row"
-						spacing={0.5}
-						useFlexGap
-						sx={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}
-					>
-						<Button size="small" variant="outlined" onClick={() => open(g.id)}>
-							Ver detalle
+					)}
+				</>
+			),
+		},
+		{
+			id: 'monto',
+			header: 'Importe',
+			sortBy: 'monto',
+			align: 'right',
+			cellSx: { whiteSpace: 'nowrap', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+			render: (g) => monedaGasto(g.monto),
+		},
+		{
+			id: 'metodo_pago',
+			header: 'Medio de pago',
+			sortBy: 'metodo_pago',
+			cellSx: { whiteSpace: 'nowrap' },
+			render: (g) => (g.metodo_pago === 'efectivo' ? 'Efectivo' : 'Transferencia'),
+		},
+		{
+			id: 'referencia',
+			header: 'Referencia / Banco',
+			render: (g) => g.referencia_banco ?? '—',
+		},
+		{
+			id: 'estado',
+			header: 'Estado',
+			sortBy: 'estado',
+			render: (g) => (
+				<Chip
+					size="small"
+					label={g.estado === 'activo' ? 'Activo' : 'Anulado'}
+					color={g.estado === 'activo' ? 'success' : 'default'}
+				/>
+			),
+		},
+		{
+			id: 'acciones',
+			header: 'Acciones',
+			align: 'right',
+			cellSx: { whiteSpace: 'nowrap' },
+			render: (g) => (
+				<Stack
+					direction="row"
+					spacing={0.5}
+					useFlexGap
+					sx={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}
+				>
+					<Button size="small" variant="outlined" onClick={() => open(g.id)}>
+						Ver detalle
+					</Button>
+					{hoy.data && puedeEditarGasto(g, hoy.data) && (
+						<Button size="small" onClick={() => setEditing(g)}>
+							Editar
 						</Button>
-						{hoy.data && puedeEditarGasto(g, hoy.data) && (
-							<Button size="small" onClick={() => setEditing(g)}>
-								Editar
-							</Button>
-						)}
-						{hoy.data && puedeAnularGasto(g, hoy.data, perfil?.rol ?? '') && (
-							<Button size="small" color="error" onClick={() => setAnnulling(g)}>
-								Anular
-							</Button>
-						)}
-					</Stack>
-				),
-			},
-		];
+					)}
+					{hoy.data && puedeAnularGasto(g, hoy.data, perfil?.rol ?? '') && (
+						<Button size="small" color="error" onClick={() => setAnnulling(g)}>
+							Anular
+						</Button>
+					)}
+				</Stack>
+			),
+		},
+	];
 
 	return (
 		<Stack spacing={2.5}>
@@ -547,6 +545,7 @@ function Panel() {
 								!enabled ||
 								!!dateError ||
 								list.isPending ||
+								list.isFetching ||
 								list.isError ||
 								search !== filters.busqueda
 							}
