@@ -545,6 +545,7 @@ function Panel() {
 								!enabled ||
 								!!dateError ||
 								list.isPending ||
+								list.isFetching ||
 								list.isError ||
 								search !== filters.busqueda
 							}

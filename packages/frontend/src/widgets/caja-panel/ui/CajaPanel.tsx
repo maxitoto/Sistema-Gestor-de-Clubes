@@ -52,6 +52,113 @@ function fechaMovimiento(row: MovimientoCaja) {
 		: datetime.format(new Date(row.fecha));
 }
 
+const cajaColumns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden']>[] = [
+	{
+		id: 'fecha',
+		header: 'Fecha efectiva',
+		sortBy: 'fecha',
+		cellSx: { whiteSpace: 'nowrap' },
+		render: (row) => (
+			<>
+				<Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>
+					{fechaMovimiento(row)}
+				</Typography>
+				<Typography variant="caption" color="text.secondary">
+					{row.esReverso
+						? 'Fecha de anulación'
+						: row.origen === 'gasto'
+							? 'Fecha del gasto'
+							: 'Fecha del cobro'}
+				</Typography>
+			</>
+		),
+	},
+	{
+		id: 'tipo',
+		header: 'Tipo',
+		sortBy: 'tipo',
+		render: (row) => (
+			<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
+				<Chip
+					size="small"
+					color={row.tipo === 'ingreso' ? 'success' : 'default'}
+					label={row.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'}
+				/>
+				{row.esReverso && <Chip size="small" variant="outlined" label="Anulación" />}
+			</Stack>
+		),
+	},
+	{
+		id: 'concepto',
+		header: 'Concepto',
+		sortBy: 'concepto',
+		render: (row) => row.concepto,
+	},
+	{
+		id: 'monto',
+		header: 'Importe',
+		sortBy: 'monto',
+		align: 'right',
+		getCellSx: (row) => ({
+			whiteSpace: 'nowrap',
+			fontWeight: 600,
+			fontVariantNumeric: 'tabular-nums',
+			color: row.tipo === 'ingreso' ? 'success.main' : 'text.primary',
+		}),
+		render: (row) => `${row.tipo === 'ingreso' ? '+ ' : '- '}${formatearImporteCaja(row.monto)}`,
+	},
+	{
+		id: 'metodo',
+		header: 'Medio de pago',
+		sortBy: 'metodo',
+		cellSx: { whiteSpace: 'nowrap' },
+		render: (row) => (row.metodo === 'efectivo' ? 'Efectivo' : 'Transferencia'),
+	},
+	{
+		id: 'referencia',
+		header: 'Referencia',
+		render: (row) => row.referencia || '—',
+	},
+	{
+		id: 'autor',
+		header: 'Registrado por',
+		render: (row) => (
+			<Tooltip
+				title={row.cargadoEn ? `Carga original: ${datetime.format(new Date(row.cargadoEn))}` : ''}
+			>
+				<Typography variant="body2">{row.autor}</Typography>
+			</Tooltip>
+		),
+	},
+	{
+		id: 'estado',
+		header: 'Estado de origen',
+		sortBy: 'estado',
+		cellSx: { whiteSpace: 'nowrap' },
+		render: (row) => (
+			<Chip
+				size="small"
+				variant="outlined"
+				color={row.estado === 'anulado' ? 'default' : 'success'}
+				label={
+					row.estado === 'anulado' ? 'Anulado' : row.estado === 'activo' ? 'Vigente' : 'Confirmado'
+				}
+			/>
+		),
+	},
+	{
+		id: 'detalle',
+		header: 'Detalle',
+		align: 'right',
+		cellSx: { whiteSpace: 'nowrap' },
+		render: (row) => (
+			<Button size="small" variant="outlined" component={Link} to={urlOrigenCaja(row)}>
+				Ver {row.origen === 'cobro' ? 'cobro' : 'gasto'}
+			</Button>
+		),
+	},
+];
+
 export function CajaPanel({
 	periodo,
 	periodoInicial,
@@ -166,117 +273,6 @@ function CajaContent({
 			direccion: old.orden === order && old.direccion === 'asc' ? 'desc' : 'asc',
 			pagina: 0,
 		}));
-
-	const columns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden']>[] = [
-		{
-			id: 'fecha',
-			header: 'Fecha efectiva',
-			sortBy: 'fecha',
-			cellSx: { whiteSpace: 'nowrap' },
-			render: (row) => (
-				<>
-					<Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>
-						{fechaMovimiento(row)}
-					</Typography>
-					<Typography variant="caption" color="text.secondary">
-						{row.esReverso
-							? 'Fecha de anulación'
-							: row.origen === 'gasto'
-								? 'Fecha del gasto'
-								: 'Fecha del cobro'}
-					</Typography>
-				</>
-			),
-		},
-		{
-			id: 'tipo',
-			header: 'Tipo',
-			sortBy: 'tipo',
-			render: (row) => (
-				<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
-					<Chip
-						size="small"
-						color={row.tipo === 'ingreso' ? 'success' : 'default'}
-						label={row.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'}
-					/>
-					{row.esReverso && <Chip size="small" variant="outlined" label="Anulación" />}
-				</Stack>
-			),
-		},
-		{
-			id: 'concepto',
-			header: 'Concepto',
-			sortBy: 'concepto',
-			render: (row) => row.concepto,
-		},
-		{
-			id: 'monto',
-			header: 'Importe',
-			sortBy: 'monto',
-			align: 'right',
-			getCellSx: (row) => ({
-				whiteSpace: 'nowrap',
-				fontWeight: 600,
-				fontVariantNumeric: 'tabular-nums',
-				color: row.tipo === 'ingreso' ? 'success.main' : 'text.primary',
-			}),
-			render: (row) => `${row.tipo === 'ingreso' ? '+ ' : '- '}${formatearImporteCaja(row.monto)}`,
-		},
-		{
-			id: 'metodo',
-			header: 'Medio de pago',
-			sortBy: 'metodo',
-			cellSx: { whiteSpace: 'nowrap' },
-			render: (row) => (row.metodo === 'efectivo' ? 'Efectivo' : 'Transferencia'),
-		},
-		{
-			id: 'referencia',
-			header: 'Referencia',
-			render: (row) => row.referencia || '—',
-		},
-		{
-			id: 'autor',
-			header: 'Registrado por',
-			render: (row) => (
-				<Tooltip
-					title={row.cargadoEn ? `Carga original: ${datetime.format(new Date(row.cargadoEn))}` : ''}
-				>
-					<Typography variant="body2">{row.autor}</Typography>
-				</Tooltip>
-			),
-		},
-		{
-			id: 'estado',
-			header: 'Estado de origen',
-			sortBy: 'estado',
-			cellSx: { whiteSpace: 'nowrap' },
-			render: (row) => (
-				<Chip
-					size="small"
-					variant="outlined"
-					color={row.estado === 'anulado' ? 'default' : 'success'}
-					label={
-						row.estado === 'anulado'
-							? 'Anulado'
-							: row.estado === 'activo'
-								? 'Vigente'
-								: 'Confirmado'
-					}
-				/>
-			),
-		},
-		{
-			id: 'detalle',
-			header: 'Detalle',
-			align: 'right',
-			cellSx: { whiteSpace: 'nowrap' },
-			render: (row) => (
-				<Button size="small" variant="outlined" component={Link} to={urlOrigenCaja(row)}>
-					Ver {row.origen === 'cobro' ? 'cobro' : 'gasto'}
-				</Button>
-			),
-		},
-	];
 
 	const resetFilters = () => {
 		setSearch('');
@@ -496,39 +492,41 @@ function CajaContent({
 					No pudimos consultar los movimientos. Volvé a intentarlo.
 				</Alert>
 			) : (
-				<DataTable
-					ariaLabel="Libro mayor de movimientos"
-					minWidth={940}
-					columns={columns}
-					rows={query.data?.filas ?? []}
-					getRowKey={claveMovimientoCaja}
-					loading={!initialized || query.isPending}
-					loadingLabel="Cargando movimientos…"
-					fetching={query.isFetching}
-					sort={{
-						field: criteria.orden,
-						direction: criteria.direccion,
-						onSort: sort,
-					}}
-					pagination={{
-						total: query.data?.total ?? 0,
-						page: criteria.pagina,
-						rowsPerPage: criteria.limite,
-						onPageChange: (pagina) => setCriteria((old) => ({ ...old, pagina })),
-						onRowsPerPageChange: (limite) => change('limite', limite as CriteriosCaja['limite']),
-					}}
-					emptyState={
-						<EmptyState
-							title="No encontramos movimientos para estos filtros"
-							description="Probá ampliando el rango de fechas o restableciendo los filtros activos."
-							action={
-								<Button variant="outlined" size="small" onClick={resetFilters}>
-									Limpiar filtros
-								</Button>
-							}
-						/>
-					}
-				/>
+				<Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
+					<DataTable
+						ariaLabel="Libro mayor de movimientos"
+						minWidth={940}
+						columns={cajaColumns}
+						rows={query.data?.filas ?? []}
+						getRowKey={claveMovimientoCaja}
+						loading={!initialized || query.isPending}
+						loadingLabel="Cargando movimientos…"
+						fetching={query.isFetching && initialized && !query.isPending}
+						sort={{
+							field: criteria.orden,
+							direction: criteria.direccion,
+							onSort: sort,
+						}}
+						pagination={{
+							total: query.data?.total ?? 0,
+							page: criteria.pagina,
+							rowsPerPage: criteria.limite,
+							onPageChange: (pagina) => setCriteria((old) => ({ ...old, pagina })),
+							onRowsPerPageChange: (limite) => change('limite', limite as CriteriosCaja['limite']),
+						}}
+						emptyState={
+							<EmptyState
+								title="No encontramos movimientos para estos filtros"
+								description="Probá ampliando el rango de fechas o restableciendo los filtros activos."
+								action={
+									<Button variant="outlined" size="small" onClick={resetFilters}>
+										Limpiar filtros
+									</Button>
+								}
+							/>
+						}
+					/>
+				</Paper>
 			)}
 		</Stack>
 	);

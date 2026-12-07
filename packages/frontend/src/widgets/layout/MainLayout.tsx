@@ -414,10 +414,7 @@ export const MainLayout = () => {
 							<MenuItem
 								component={NavLink}
 								to="/cambiar-contrasena"
-								onClick={(event) => {
-									event.currentTarget.blur();
-									setAccountAnchor(null);
-								}}
+								onClick={() => setAccountAnchor(null)}
 								sx={{ gap: 1.25, py: 1 }}
 							>
 								<VpnKeyOutlinedIcon fontSize="small" color="action" />
@@ -425,8 +422,7 @@ export const MainLayout = () => {
 							</MenuItem>
 							<MenuItem
 								disabled={isSigningOut}
-								onClick={(event) => {
-									event.currentTarget.blur();
+								onClick={() => {
 									setAccountAnchor(null);
 									void logout();
 								}}
