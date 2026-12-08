@@ -52,7 +52,7 @@ function fechaMovimiento(row: MovimientoCaja) {
 		: datetime.format(new Date(row.fecha));
 }
 
-const cajaColumns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden']>[] = [
+const cajaBaseColumns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden']>[] = [
 	{
 		id: 'fecha',
 		header: 'Fecha efectiva',
@@ -100,6 +100,7 @@ const cajaColumns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden
 		sortBy: 'monto',
 		align: 'right',
 		getCellSx: (row) => ({
+			px: 1.25,
 			whiteSpace: 'nowrap',
 			fontWeight: 600,
 			fontVariantNumeric: 'tabular-nums',
@@ -109,7 +110,7 @@ const cajaColumns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden
 	},
 	{
 		id: 'metodo',
-		header: 'Medio de pago',
+		header: 'Medio',
 		sortBy: 'metodo',
 		cellSx: { whiteSpace: 'nowrap' },
 		render: (row) => (row.metodo === 'efectivo' ? 'Efectivo' : 'Transferencia'),
@@ -132,7 +133,7 @@ const cajaColumns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden
 	},
 	{
 		id: 'estado',
-		header: 'Estado de origen',
+		header: 'Estado',
 		sortBy: 'estado',
 		cellSx: { whiteSpace: 'nowrap' },
 		render: (row) => (
@@ -158,6 +159,13 @@ const cajaColumns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden
 		),
 	},
 ];
+
+const cajaColumns: readonly DataTableColumn<MovimientoCaja, CriteriosCaja['orden']>[] =
+	cajaBaseColumns.map((col) => ({
+		...col,
+		headerSx: { px: 1.25 },
+		cellSx: col.cellSx ? { px: 1.25, whiteSpace: 'nowrap' } : { px: 1.25 },
+	}));
 
 export function CajaPanel({
 	periodo,

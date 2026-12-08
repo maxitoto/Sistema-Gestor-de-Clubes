@@ -76,9 +76,9 @@ function DetailField({
 			</Typography>
 			<Typography
 				variant="body2"
-				color={highlight ? 'warning.main' : 'text.primary'}
 				sx={{
 					fontWeight: 600,
+					color: highlight ? 'warning.main' : 'text.primary',
 					fontVariantNumeric: tabular ? 'tabular-nums' : undefined,
 					wordBreak: 'break-word',
 				}}

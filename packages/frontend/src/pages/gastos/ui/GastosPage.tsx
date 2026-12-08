@@ -55,6 +55,7 @@ function GastosContent() {
 					aria-label="Consultas financieras"
 					variant="scrollable"
 					scrollButtons="auto"
+					allowScrollButtonsMobile
 				>
 					<Tab label="Gastos" value="gastos" />
 					<Tab label="Movimientos de caja" value="movimientos" />

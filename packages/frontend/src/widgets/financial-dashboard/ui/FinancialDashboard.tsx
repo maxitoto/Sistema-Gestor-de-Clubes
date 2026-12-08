@@ -320,8 +320,7 @@ function DashboardData({ data, onAbrirCuotas }: { data: Dashboard; onAbrirCuotas
 						</Typography>
 						<Typography
 							variant="h6"
-							color="success.main"
-							sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+							sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: 'success.main' }}
 						>
 							{money(data.finanzas.ingresosOriginales)}
 						</Typography>
@@ -340,8 +339,11 @@ function DashboardData({ data, onAbrirCuotas }: { data: Dashboard; onAbrirCuotas
 						</Typography>
 						<Typography
 							variant="h6"
-							color={net > 0 ? 'success.main' : net < 0 ? 'error.main' : 'text.primary'}
-							sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+							sx={{
+								fontWeight: 700,
+								fontVariantNumeric: 'tabular-nums',
+								color: net > 0 ? 'success.main' : net < 0 ? 'error.main' : 'text.primary',
+							}}
 						>
 							{money(data.finanzas.neto)}
 						</Typography>

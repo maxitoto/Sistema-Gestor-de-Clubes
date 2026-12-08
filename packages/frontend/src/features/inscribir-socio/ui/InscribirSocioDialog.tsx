@@ -350,8 +350,11 @@ function InscribirSocioContent({ open, onClose, socio }: InscribirSocioDialogPro
 										</Stack>
 										<Typography
 											variant="h5"
-											color="primary.main"
-											sx={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}
+											sx={{
+												fontWeight: 800,
+												fontVariantNumeric: 'tabular-nums',
+												color: 'primary.main',
+											}}
 										>
 											{money.format(preview.detalle.monto_proporcional)}
 										</Typography>

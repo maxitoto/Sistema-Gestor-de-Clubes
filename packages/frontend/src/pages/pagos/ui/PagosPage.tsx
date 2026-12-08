@@ -325,7 +325,6 @@ function PagosPanel({
 		!criteria.categoria_id ||
 		(categories.data?.some((c) => c.id === criteria.categoria_id) ?? false);
 
-	const colSpan = tab === 'pagos' ? 8 : 6;
 	const deudaNumerica = list.data ? Number(list.data.deuda_filtrada) : 0;
 
 	return (
@@ -453,6 +452,9 @@ function PagosPanel({
 								setReceipt('');
 							}}
 							aria-label="Consulta de cuotas y cobros"
+							variant="scrollable"
+							scrollButtons="auto"
+							allowScrollButtonsMobile
 							sx={{ minHeight: 42 }}
 						>
 							<Tab value="cuotas" label="Cuotas" sx={{ minHeight: 42 }} />
@@ -805,233 +807,244 @@ function PagosPanel({
 						</Alert>
 					) : (
 						<>
-							<TableContainer>
-								<Table
-									size="small"
-									aria-label={tab === 'cuotas' ? 'Cuotas de socios' : 'Historial de cobros'}
-								>
-									<TableHead>
-										<TableRow>
-											<TableCell>
-												{header(tab === 'cuotas' ? 'Emisión' : 'Fecha y hora', 'fecha')}
-											</TableCell>
-											<TableCell>{header('Socio', 'socio')}</TableCell>
-											<TableCell>{header('Período / actividad', 'periodo')}</TableCell>
-											<TableCell align="right">{header('Importe', 'monto')}</TableCell>
-											{tab === 'pagos' && (
-												<>
-													<TableCell>{header('Medio', 'medio')}</TableCell>
-													<TableCell>{header('Comprobante', 'numero')}</TableCell>
-												</>
-											)}
-											<TableCell>
-												<Stack direction="row" spacing={0.25} sx={{ alignItems: 'center' }}>
-													<span>
-														{tab === 'cuotas' ? 'Estado' : header('Estado fiscal', 'estado')}
-													</span>
-													<InfoTooltip
-														label={
-															tab === 'cuotas'
-																? 'Significado del estado de la cuota'
-																: 'Significado del estado fiscal'
-														}
-														title={
-															tab === 'cuotas'
-																? 'En plazo: cuota vigente. Con mora: cuota vencida impaga. Pagada: cobro confirmado.'
-																: 'Autorizado: comprobante con CAE en ARCA. Pendiente ARCA: aguarda autorización. Error ARCA: requiere revisión en Monitoreo fiscal. Cobro anulado: revertido en caja.'
-														}
-													/>
-												</Stack>
-											</TableCell>
-											<TableCell align="right">Acciones</TableCell>
-										</TableRow>
-									</TableHead>
-									<TableBody>
-										{list.isPending ? (
+							<Box
+								sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5, overflow: 'hidden' }}
+							>
+								<TableContainer>
+									<Table
+										size="small"
+										aria-label={tab === 'cuotas' ? 'Cuotas de socios' : 'Historial de cobros'}
+										sx={tab === 'pagos' ? { '& .MuiTableCell-root': { px: 1 } } : undefined}
+									>
+										<TableHead>
 											<TableRow>
-												<TableCell colSpan={colSpan} sx={{ py: 5 }}>
-													<Stack
-														direction="row"
-														spacing={1.5}
-														sx={{ justifyContent: 'center', alignItems: 'center' }}
-													>
-														<CircularProgress size={20} />
-														<Typography variant="body2" color="text.secondary">
-															Cargando registros…
-														</Typography>
+												<TableCell>
+													{header(tab === 'cuotas' ? 'Emisión' : 'Fecha y hora', 'fecha')}
+												</TableCell>
+												<TableCell sx={{ minWidth: 170 }}>{header('Socio', 'socio')}</TableCell>
+												<TableCell>{header('Período / actividad', 'periodo')}</TableCell>
+												<TableCell align="right">{header('Importe', 'monto')}</TableCell>
+												{tab === 'pagos' && (
+													<>
+														<TableCell>{header('Medio', 'medio')}</TableCell>
+														<TableCell>{header('Comprobante', 'numero')}</TableCell>
+													</>
+												)}
+												<TableCell>
+													<Stack direction="row" spacing={0.25} sx={{ alignItems: 'center' }}>
+														<span>
+															{tab === 'cuotas' ? 'Estado' : header('Estado fiscal', 'estado')}
+														</span>
+														<InfoTooltip
+															label={
+																tab === 'cuotas'
+																	? 'Significado del estado de la cuota'
+																	: 'Significado del estado fiscal'
+															}
+															title={
+																tab === 'cuotas'
+																	? 'En plazo: cuota vigente. Con mora: cuota vencida impaga. Pagada: cobro confirmado.'
+																	: 'Autorizado: comprobante con CAE en ARCA. Pendiente ARCA: aguarda autorización. Error ARCA: requiere revisión en Monitoreo fiscal. Cobro anulado: revertido en caja.'
+															}
+														/>
 													</Stack>
 												</TableCell>
+												<TableCell align="right">Acciones</TableCell>
 											</TableRow>
-										) : !list.data?.filas.length ? (
-											<TableRow>
-												<TableCell colSpan={colSpan} sx={{ borderBottom: 0 }}>
-													<EmptyState
-														title={
-															hasAnyFilter
-																? 'No encontramos resultados con estos filtros'
-																: tab === 'cuotas'
-																	? 'No hay cuotas pendientes'
-																	: 'Todavía no hay cobros registrados'
-														}
-														description={
-															hasAnyFilter
-																? 'Probá ajustando el rango de fechas, el estado o el texto de búsqueda.'
-																: tab === 'cuotas'
-																	? 'Cuando se generen cuotas o se inscriba un socio a una actividad, aparecerán acá.'
-																	: 'Los cobros que confirmes desde la pestaña Cuotas quedarán registrados en este historial.'
-														}
-														action={
-															hasAnyFilter ? (
-																<Button variant="outlined" size="small" onClick={clear}>
-																	Limpiar filtros
-																</Button>
-															) : null
-														}
-													/>
-												</TableCell>
-											</TableRow>
-										) : (
-											list.data.filas.map((row) => {
-												const chipPago = tab === 'pagos' ? chipEstadoPago(row) : null;
-												return (
-													<TableRow key={row.id}>
-														<TableCell
-															sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
-														>
-															{fechaCobranza(row.fecha)}
-														</TableCell>
-														<TableCell>
-															<Typography variant="body2" sx={{ fontWeight: 600 }}>
-																{row.socio_apellido}, {row.socio_nombre}
-															</Typography>
-															<Typography
-																variant="caption"
-																color="text.secondary"
-																sx={{ display: 'block', fontVariantNumeric: 'tabular-nums' }}
+										</TableHead>
+										<TableBody>
+											{!list.isPending &&
+												list.data?.filas.map((row) => {
+													const chipPago = tab === 'pagos' ? chipEstadoPago(row) : null;
+													return (
+														<TableRow key={row.id}>
+															<TableCell
+																sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
 															>
-																DNI {row.socio_dni} · Socio #{row.socio_numero}
-															</Typography>
-															{row.socio_estado === 'inactivo' && (
-																<Box sx={{ mt: 0.5 }}>
-																	<Chip size="small" label="Socio inactivo" variant="outlined" />
-																</Box>
-															)}
-														</TableCell>
-														<TableCell>
-															<Typography
-																variant="body2"
-																sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
-															>
-																{periodoCobranza(row)}
-															</Typography>
-															<Typography
-																variant="caption"
-																sx={{ display: 'block' }}
-																color="text.secondary"
-															>
-																{row.deporte_nombre} · {row.categoria_nombre}
-															</Typography>
-														</TableCell>
-														<TableCell
-															align="right"
-															sx={{
-																fontWeight: 600,
-																whiteSpace: 'nowrap',
-																fontVariantNumeric: 'tabular-nums',
-															}}
-														>
-															{monedaCobranza(row.monto)}
-														</TableCell>
-														{tab === 'pagos' && (
-															<>
-																<TableCell sx={{ whiteSpace: 'nowrap' }}>
-																	{row.medio === 'transferencia' ? 'Transferencia' : 'Efectivo'}
-																</TableCell>
-																<TableCell
-																	sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+																{fechaCobranza(row.fecha)}
+															</TableCell>
+															<TableCell sx={{ minWidth: 170 }}>
+																<Typography variant="body2" sx={{ fontWeight: 600 }}>
+																	{row.socio_apellido}, {row.socio_nombre}
+																</Typography>
+																<Typography
+																	variant="caption"
+																	color="text.secondary"
+																	sx={{ display: 'block', fontVariantNumeric: 'tabular-nums' }}
 																>
-																	{row.numero_comprobante ? (
-																		row.numero_comprobante
-																	) : (
-																		<Typography variant="caption" color="text.secondary">
-																			Pendiente de numeración
-																		</Typography>
-																	)}
-																</TableCell>
-															</>
-														)}
-														<TableCell sx={{ whiteSpace: 'nowrap' }}>
-															{tab === 'cuotas' ? (
-																<Chip
-																	size="small"
-																	color={
-																		row.estado_cuota === 'pagada'
-																			? 'success'
-																			: row.cuota_en_mora
-																				? 'error'
-																				: 'warning'
-																	}
-																	label={
-																		row.estado_cuota === 'pagada'
-																			? 'Pagada'
-																			: row.cuota_en_mora
-																				? 'Pendiente con mora'
-																				: 'Pendiente en plazo'
-																	}
-																/>
-															) : (
-																chipPago && (
+																	DNI {row.socio_dni} · Socio #{row.socio_numero}
+																</Typography>
+																{row.socio_estado === 'inactivo' && (
+																	<Box sx={{ mt: 0.5 }}>
+																		<Chip size="small" label="Socio inactivo" variant="outlined" />
+																	</Box>
+																)}
+															</TableCell>
+															<TableCell>
+																<Typography
+																	variant="body2"
+																	sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+																>
+																	{periodoCobranza(row)}
+																</Typography>
+																<Typography
+																	variant="caption"
+																	sx={{ display: 'block' }}
+																	color="text.secondary"
+																>
+																	{row.deporte_nombre} · {row.categoria_nombre}
+																</Typography>
+															</TableCell>
+															<TableCell
+																align="right"
+																sx={{
+																	fontWeight: 600,
+																	whiteSpace: 'nowrap',
+																	fontVariantNumeric: 'tabular-nums',
+																}}
+															>
+																{monedaCobranza(row.monto)}
+															</TableCell>
+															{tab === 'pagos' && (
+																<>
+																	<TableCell sx={{ whiteSpace: 'nowrap' }}>
+																		{row.medio === 'transferencia' ? 'Transferencia' : 'Efectivo'}
+																	</TableCell>
+																	<TableCell
+																		sx={{
+																			whiteSpace: 'nowrap',
+																			fontVariantNumeric: 'tabular-nums',
+																		}}
+																	>
+																		{row.numero_comprobante ? (
+																			row.numero_comprobante
+																		) : (
+																			<Typography variant="caption" color="text.secondary">
+																				Pendiente de numeración
+																			</Typography>
+																		)}
+																	</TableCell>
+																</>
+															)}
+															<TableCell sx={{ whiteSpace: 'nowrap' }}>
+																{tab === 'cuotas' ? (
 																	<Chip
 																		size="small"
-																		color={chipPago.color}
-																		label={chipPago.label}
+																		color={
+																			row.estado_cuota === 'pagada'
+																				? 'success'
+																				: row.cuota_en_mora
+																					? 'error'
+																					: 'warning'
+																		}
+																		label={
+																			row.estado_cuota === 'pagada'
+																				? 'Pagada'
+																				: row.cuota_en_mora
+																					? 'Pendiente con mora'
+																					: 'Pendiente en plazo'
+																		}
 																	/>
-																)
-															)}
-														</TableCell>
-														<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-															{tab === 'cuotas' && row.estado_cuota === 'pendiente' ? (
-																<Button
-																	size="small"
-																	variant="contained"
-																	onClick={() => setCuotaId(row.cuota_id)}
-																	disabled={row.monto <= 0}
-																>
-																	Cobrar
-																</Button>
-															) : row.pago_id ? (
-																<Button
-																	size="small"
-																	variant="outlined"
-																	onClick={() => setPagoId(row.pago_id)}
-																>
-																	Ver detalle
-																</Button>
-															) : null}
-														</TableCell>
-													</TableRow>
-												);
-											})
-										)}
-									</TableBody>
-								</Table>
-							</TableContainer>
-							<TablePagination
-								component="div"
-								count={list.data?.total ?? 0}
-								page={Math.min(
-									criteria.pagina,
-									Math.max(0, Math.ceil((list.data?.total ?? 0) / criteria.limite) - 1),
+																) : (
+																	chipPago && (
+																		<Chip
+																			size="small"
+																			color={chipPago.color}
+																			label={chipPago.label}
+																		/>
+																	)
+																)}
+															</TableCell>
+															<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+																{tab === 'cuotas' && row.estado_cuota === 'pendiente' ? (
+																	<Button
+																		size="small"
+																		variant="contained"
+																		onClick={() => setCuotaId(row.cuota_id)}
+																		disabled={row.monto <= 0}
+																	>
+																		Cobrar
+																	</Button>
+																) : row.pago_id ? (
+																	<Button
+																		size="small"
+																		variant="outlined"
+																		onClick={() => setPagoId(row.pago_id)}
+																	>
+																		Ver detalle
+																	</Button>
+																) : null}
+															</TableCell>
+														</TableRow>
+													);
+												})}
+										</TableBody>
+									</Table>
+								</TableContainer>
+								{list.isPending ? (
+									<Box sx={{ py: 5, borderTop: 1, borderColor: 'divider' }}>
+										<Stack
+											direction="row"
+											spacing={1.5}
+											role="status"
+											sx={{ justifyContent: 'center', alignItems: 'center' }}
+										>
+											<CircularProgress size={20} />
+											<Typography variant="body2" color="text.secondary">
+												Cargando registros…
+											</Typography>
+										</Stack>
+									</Box>
+								) : (
+									!list.data?.filas.length && (
+										<Box sx={{ borderTop: 1, borderColor: 'divider' }}>
+											<EmptyState
+												title={
+													hasAnyFilter
+														? 'No encontramos resultados con estos filtros'
+														: tab === 'cuotas'
+															? 'No hay cuotas pendientes'
+															: 'Todavía no hay cobros registrados'
+												}
+												description={
+													hasAnyFilter
+														? 'Probá ajustando el rango de fechas, el estado o el texto de búsqueda.'
+														: tab === 'cuotas'
+															? 'Cuando se generen cuotas o se inscriba un socio a una actividad, aparecerán acá.'
+															: 'Los cobros que confirmes desde la pestaña Cuotas quedarán registrados en este historial.'
+												}
+												action={
+													hasAnyFilter ? (
+														<Button variant="outlined" size="small" onClick={clear}>
+															Limpiar filtros
+														</Button>
+													) : null
+												}
+											/>
+										</Box>
+									)
 								)}
-								rowsPerPage={criteria.limite}
-								rowsPerPageOptions={[20, 50, 100]}
-								onPageChange={(_, page) => setCriteria((current) => ({ ...current, pagina: page }))}
-								onRowsPerPageChange={(e) =>
-									update('limite', Number(e.target.value) as 20 | 50 | 100)
-								}
-								labelRowsPerPage="Filas por página"
-								labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-							/>
+							</Box>
+							{!list.isPending && (list.data?.total ?? 0) > 0 && (
+								<TablePagination
+									component="div"
+									count={list.data?.total ?? 0}
+									page={Math.min(
+										criteria.pagina,
+										Math.max(0, Math.ceil((list.data?.total ?? 0) / criteria.limite) - 1),
+									)}
+									rowsPerPage={criteria.limite}
+									rowsPerPageOptions={[20, 50, 100]}
+									onPageChange={(_, page) =>
+										setCriteria((current) => ({ ...current, pagina: page }))
+									}
+									onRowsPerPageChange={(e) =>
+										update('limite', Number(e.target.value) as 20 | 50 | 100)
+									}
+									labelRowsPerPage="Filas por página"
+									labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
+								/>
+							)}
 						</>
 					)}
 				</Stack>

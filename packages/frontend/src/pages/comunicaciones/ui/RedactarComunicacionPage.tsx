@@ -202,7 +202,7 @@ function Redactar() {
 							gridTemplateColumns: {
 								xs: '1fr',
 								sm: 'repeat(2, minmax(0, 1fr))',
-								lg: 'repeat(5, minmax(0, 1fr))',
+								lg: '1.35fr 1fr 1fr 0.9fr 1.45fr',
 							},
 							gap: 1.5,
 						}}
@@ -451,8 +451,10 @@ function Redactar() {
 															<Typography variant="body2">{row.email ?? 'Sin correo'}</Typography>
 															<Typography
 																variant="caption"
-																color={row.email_invalido ? 'error.main' : 'text.secondary'}
-																sx={{ display: 'block' }}
+																sx={{
+																	display: 'block',
+																	color: row.email_invalido ? 'error.main' : 'text.secondary',
+																}}
 															>
 																{row.email_invalido
 																	? 'Dirección inválida'
