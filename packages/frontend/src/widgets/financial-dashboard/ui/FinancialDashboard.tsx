@@ -53,10 +53,33 @@ const monthNames = [
 	'Noviembre',
 	'Diciembre',
 ];
-const LIGHT_COLORS = ['#2563EB', '#64748B', '#0891B2', '#7C3AED', '#EA580C', '#0D9488'];
-const DARK_COLORS = ['#60A5FA', '#94A3B8', '#22D3EE', '#A78BFA', '#FB923C', '#2DD4BF'];
+const LIGHT_COLORS = ['#2563EB', '#0891B2', '#D97706', '#15803D', '#7C3AED', '#DC2626'];
+const DARK_COLORS = ['#60A5FA', '#22D3EE', '#FBBF24', '#4ADE80', '#A78BFA', '#F87171'];
 const money = (v: string) => currency.format(Number(v));
 const periodLabel = (p: PeriodoDashboard) => `${monthNames[p.mes - 1]} ${p.anio}`;
+
+function safeAmount(value: string): number {
+	const parsed = Number(value);
+	return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+function compactMoney(value: number): string {
+	if (!Number.isFinite(value) || value <= 0) {
+		return '$ 0';
+	}
+	if (value >= 999_950) {
+		const m = Math.round((value / 1_000_000) * 10) / 10;
+		return `$ ${String(m).replace('.', ',')}M`;
+	}
+	if (value >= 1_000) {
+		const k = Math.round((value / 1_000) * 10) / 10;
+		return `$ ${String(k).replace('.', ',')}k`;
+	}
+	if (value < 10) {
+		return `$ ${value.toFixed(2).replace('.', ',').replace(/,00$/, '')}`;
+	}
+	return `$ ${Math.round(value)}`;
+}
 
 export function FinancialDashboard({
 	periodo,
@@ -227,7 +250,7 @@ function DashboardData({ data, onAbrirCuotas }: { data: Dashboard; onAbrirCuotas
 					gridTemplateColumns: {
 						xs: '1fr',
 						sm: 'repeat(2, minmax(0, 1fr))',
-						xl: 'repeat(4, minmax(0, 1fr))',
+						lg: 'repeat(4, minmax(0, 1fr))',
 					},
 					gap: 2,
 				}}
@@ -357,9 +380,10 @@ function DashboardData({ data, onAbrirCuotas }: { data: Dashboard; onAbrirCuotas
 function MonthlyChart({ months }: { months: MesDashboard[] }) {
 	const theme = useTheme();
 	const palette = theme.palette.mode === 'dark' ? DARK_COLORS : LIGHT_COLORS;
+	const expenseColor = theme.palette.mode === 'dark' ? '#94A3B8' : '#64748B';
 	const max = Math.max(
 		0,
-		...months.flatMap((m) => [Number(m.ingresosOriginales), Number(m.egresosOriginales)]),
+		...months.flatMap((m) => [safeAmount(m.ingresosOriginales), safeAmount(m.egresosOriginales)]),
 	);
 
 	return (
@@ -388,7 +412,7 @@ function MonthlyChart({ months }: { months: MesDashboard[] }) {
 					<Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
 						<Box
 							component="span"
-							sx={{ width: 10, height: 10, borderRadius: 0.5, bgcolor: palette[1] }}
+							sx={{ width: 10, height: 10, borderRadius: 0.5, bgcolor: expenseColor }}
 						/>
 						Egresos
 					</Typography>
@@ -405,22 +429,31 @@ function MonthlyChart({ months }: { months: MesDashboard[] }) {
 					component="svg"
 					role="img"
 					aria-label="Comparación mensual de ingresos y egresos originales; importes en la tabla siguiente"
-					viewBox="0 0 720 250"
+					viewBox="0 0 760 250"
 					sx={{ width: '100%', height: 'auto', display: 'block', color: 'text.secondary' }}
 				>
 					<title>Ingresos y egresos originales de seis meses</title>
-					<line x1="12" y1="70" x2="710" y2="70" stroke="currentColor" opacity="0.12" />
-					<line x1="12" y1="140" x2="710" y2="140" stroke="currentColor" opacity="0.12" />
-					<line x1="12" y1="210" x2="710" y2="210" stroke="currentColor" opacity="0.3" />
+					<text x="72" y="42" textAnchor="end" fill="currentColor" fontSize="12" opacity="0.85">
+						{compactMoney(max)}
+					</text>
+					<text x="72" y="128" textAnchor="end" fill="currentColor" fontSize="12" opacity="0.85">
+						{compactMoney(max / 2)}
+					</text>
+					<text x="72" y="214" textAnchor="end" fill="currentColor" fontSize="12" opacity="0.85">
+						$ 0
+					</text>
+					<line x1="82" y1="38" x2="750" y2="38" stroke="currentColor" opacity="0.12" />
+					<line x1="82" y1="124" x2="750" y2="124" stroke="currentColor" opacity="0.12" />
+					<line x1="82" y1="210" x2="750" y2="210" stroke="currentColor" opacity="0.3" />
 					{months.map((m, i) => {
-						const hIng = (Number(m.ingresosOriginales) / max) * 185;
-						const hEgr = (Number(m.egresosOriginales) / max) * 185;
+						const hIng = (safeAmount(m.ingresosOriginales) / max) * 172;
+						const hEgr = (safeAmount(m.egresosOriginales) / max) * 172;
 						return (
 							<g key={`${m.anio}-${m.mes}`}>
 								<rect
-									x={27 + i * 116}
+									x={96 + i * 110}
 									y={210 - hIng}
-									width="34"
+									width="32"
 									height={hIng}
 									rx="4"
 									fill={palette[0]}
@@ -430,23 +463,23 @@ function MonthlyChart({ months }: { months: MesDashboard[] }) {
 									</title>
 								</rect>
 								<rect
-									x={65 + i * 116}
+									x={132 + i * 110}
 									y={210 - hEgr}
-									width="34"
+									width="32"
 									height={hEgr}
 									rx="4"
-									fill={palette[1]}
+									fill={expenseColor}
 								>
 									<title>
 										{periodLabel(m)}: egresos {money(m.egresosOriginales)}
 									</title>
 								</rect>
 								<text
-									x={63 + i * 116}
+									x={130 + i * 110}
 									y="236"
 									textAnchor="middle"
 									fill="currentColor"
-									fontSize="14"
+									fontSize="13.5"
 								>
 									{monthNames[m.mes - 1]?.slice(0, 3)} {String(m.anio).slice(-2)}
 								</text>
@@ -507,11 +540,11 @@ function MonthlyChart({ months }: { months: MesDashboard[] }) {
 function DebtDistribution({ rows }: { rows: Dashboard['morosidadPorDeporte'] }) {
 	const theme = useTheme();
 	const palette = theme.palette.mode === 'dark' ? DARK_COLORS : LIGHT_COLORS;
-	const total = rows.reduce((n, row) => n + Number(row.deudaMorosa), 0);
+	const total = rows.reduce((n, row) => n + safeAmount(row.deudaMorosa), 0);
 	let angle = 0;
 	const stops = rows.map((row, i) => {
 		const start = angle;
-		angle += total > 0 ? (Number(row.deudaMorosa) / total) * 100 : 0;
+		angle += total > 0 ? (safeAmount(row.deudaMorosa) / total) * 100 : 0;
 		return `${palette[i % palette.length]} ${start}% ${angle}%`;
 	});
 
@@ -536,6 +569,7 @@ function DebtDistribution({ rows }: { rows: Dashboard['morosidadPorDeporte'] }) 
 						role="img"
 						aria-label="Distribución de la deuda en mora por deporte; importes en la tabla siguiente"
 						sx={{
+							position: 'relative',
 							mx: 'auto',
 							my: 2,
 							width: 176,
@@ -544,8 +578,46 @@ function DebtDistribution({ rows }: { rows: Dashboard['morosidadPorDeporte'] }) 
 							background: `conic-gradient(${stops.join(',')})`,
 							border: 1,
 							borderColor: 'divider',
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
 						}}
-					/>
+					>
+						<Box
+							sx={{
+								width: 108,
+								height: 108,
+								borderRadius: '50%',
+								bgcolor: 'background.paper',
+								border: 1,
+								borderColor: 'divider',
+								display: 'flex',
+								flexDirection: 'column',
+								alignItems: 'center',
+								justifyContent: 'center',
+								px: 1,
+								textAlign: 'center',
+							}}
+						>
+							<Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2 }}>
+								En mora
+							</Typography>
+							<Typography
+								variant="subtitle2"
+								sx={{
+									fontWeight: 700,
+									fontVariantNumeric: 'tabular-nums',
+									fontSize: total >= 1_000_000 ? '0.75rem' : '0.875rem',
+									lineHeight: 1.2,
+									mt: 0.25,
+								}}
+							>
+								{total >= 10_000_000
+									? compactMoney(total)
+									: currency.format(total).replace(/,00$/, '')}
+							</Typography>
+						</Box>
+					</Box>
 					<TableContainer>
 						<Table size="small" aria-label="Deuda morosa por deporte">
 							<TableHead>

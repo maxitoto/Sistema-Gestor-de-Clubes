@@ -40,6 +40,7 @@ export function SetPasswordForm({
 	const [currentPassword, setCurrentPassword] = useState('');
 	const [currentVisible, setCurrentVisible] = useState(false);
 	const [visible, setVisible] = useState(false);
+	const [confirmVisible, setConfirmVisible] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [done, setDone] = useState(false);
 	const [linkRequestFailed, setLinkRequestFailed] = useState(false);
@@ -221,12 +222,32 @@ export function SetPasswordForm({
 								/>
 								<TextField
 									label="Confirmar nueva contraseña"
-									type={visible ? 'text' : 'password'}
+									type={confirmVisible ? 'text' : 'password'}
 									autoComplete="new-password"
 									required
 									value={confirmation}
 									onChange={(event) => setConfirmation(event.target.value)}
 									disabled={saving}
+									slotProps={{
+										input: {
+											endAdornment: (
+												<InputAdornment position="end">
+													<IconButton
+														aria-label={
+															confirmVisible
+																? 'Ocultar confirmación de contraseña'
+																: 'Mostrar confirmación de contraseña'
+														}
+														onClick={() => setConfirmVisible((value) => !value)}
+														disabled={saving}
+														edge="end"
+													>
+														{confirmVisible ? <VisibilityOffIcon /> : <VisibilityIcon />}
+													</IconButton>
+												</InputAdornment>
+											),
+										},
+									}}
 								/>
 								<Button
 									type="submit"

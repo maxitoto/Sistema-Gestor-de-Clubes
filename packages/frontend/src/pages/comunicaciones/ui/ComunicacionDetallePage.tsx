@@ -147,7 +147,7 @@ function Detalle({ id }: { id: string }) {
 							/>
 						) : (
 							<>
-								<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
+								<TableContainer>
 									<Table
 										size="small"
 										aria-label="Resultados por destinatario"

@@ -66,11 +66,22 @@ export function LoginForm() {
 			<Stack spacing={1.25} sx={{ mb: 3, alignItems: 'center' }}>
 				<Avatar
 					variant="rounded"
-					sx={{ width: 48, height: 48, bgcolor: 'primary.main', color: 'primary.contrastText' }}
+					sx={{
+						width: 52,
+						height: 52,
+						bgcolor: 'primary.main',
+						color: 'primary.contrastText',
+						borderRadius: 2,
+					}}
 				>
 					<SportsSoccerIcon />
 				</Avatar>
-				<Typography variant="h5" component="h1" align="center">
+				<Typography
+					variant="h5"
+					component="h1"
+					align="center"
+					sx={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.02em' }}
+				>
 					Sistema de Gestión de Clubes
 				</Typography>
 				<Typography variant="body2" color="text.secondary" align="center">

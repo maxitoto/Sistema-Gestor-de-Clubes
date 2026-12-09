@@ -34,7 +34,7 @@ import { useDeportes } from '#entities/deporte';
 import { useAuth } from '#entities/session';
 import { SendEmailPanel } from '#features/send-email';
 import { monedaCobranza } from '#shared/types/cobranza';
-import { EmptyState, PageHeader } from '#shared/ui';
+import { EmptyState, PageHeader, StepBadge } from '#shared/ui';
 import { ComunicacionesTabs } from './ComunicacionesTabs';
 
 export function RedactarComunicacionPage() {
@@ -190,7 +190,7 @@ function Redactar() {
 			<Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
 				<Stack spacing={2.25}>
 					<Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-						<Chip size="small" color="primary" label="Paso 1" />
+						<StepBadge step={1} />
 						<Typography component="h2" variant="h6">
 							Destinatarios y tipo de envío
 						</Typography>
@@ -350,11 +350,21 @@ function Redactar() {
 								spacing={1.5}
 								sx={{ alignItems: { md: 'center' }, justifyContent: 'space-between' }}
 							>
-								<Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
-									<Chip size="small" label={`${q.data.total} candidatos`} />
-									<Chip size="small" color="success" label={`${q.data.elegibles} elegibles`} />
-									<Chip size="small" color="default" label={`${q.data.excluidos} excluidos`} />
-								</Stack>
+								<Typography
+									variant="body2"
+									color="text.secondary"
+									sx={{ fontVariantNumeric: 'tabular-nums' }}
+								>
+									<Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>
+										{q.data.total} candidatos
+									</Box>
+									{' · '}
+									<Box component="span" sx={{ fontWeight: 700, color: 'success.main' }}>
+										{q.data.elegibles} elegibles
+									</Box>
+									{' · '}
+									{q.data.excluidos} excluidos
+								</Typography>
 								<Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
 									<Button
 										size="small"
@@ -400,7 +410,7 @@ function Redactar() {
 								/>
 							) : (
 								<>
-									<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
+									<TableContainer>
 										<Table
 											size="small"
 											aria-label="Candidatos de comunicación"

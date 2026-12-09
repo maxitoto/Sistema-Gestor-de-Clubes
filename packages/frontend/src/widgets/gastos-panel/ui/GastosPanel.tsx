@@ -19,6 +19,8 @@ import {
 	Paper,
 	Stack,
 	TextField,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -408,20 +410,23 @@ function Panel() {
 							useFlexGap
 							sx={{ flexWrap: 'wrap', alignItems: 'center' }}
 						>
-							{ESTADO_PILLS.map((pill) => {
-								const active = filters.estado === pill.value;
-								return (
-									<Chip
-										key={pill.value}
-										size="small"
-										label={pill.label}
-										clickable
-										color={active ? 'primary' : 'default'}
-										variant={active ? 'filled' : 'outlined'}
-										onClick={() => filter({ estado: pill.value })}
-									/>
-								);
-							})}
+							<ToggleButtonGroup
+								exclusive
+								size="small"
+								value={filters.estado}
+								aria-label="Filtrar gastos por estado"
+								onChange={(_, next: (typeof ESTADO_PILLS)[number]['value'] | null) => {
+									if (next !== null) {
+										filter({ estado: next });
+									}
+								}}
+							>
+								{ESTADO_PILLS.map((pill) => (
+									<ToggleButton key={pill.value} value={pill.value}>
+										{pill.label}
+									</ToggleButton>
+								))}
+							</ToggleButtonGroup>
 
 							<Button
 								size="small"
@@ -653,7 +658,7 @@ function Panel() {
 											</Button>
 										) : hoy.data ? (
 											<Button
-												variant="contained"
+												variant="outlined"
 												size="small"
 												startIcon={<AddOutlinedIcon />}
 												onClick={() => setCreating(true)}

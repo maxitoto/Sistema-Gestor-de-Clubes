@@ -1,4 +1,4 @@
-import { Chip, Stack, Typography } from '@mui/material';
+import { Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { DATE_PRESETS, type DateRange, getDatePresetRange } from '#shared/lib/datePresets';
 
 export interface DateRangePresetsProps {
@@ -16,34 +16,37 @@ export function DateRangePresets({
 	disabled = false,
 	onSelect,
 }: DateRangePresetsProps) {
+	const activeKey =
+		DATE_PRESETS.find((preset) => {
+			const range = getDatePresetRange(preset.key);
+			return desde === range.desde && hasta === range.hasta;
+		})?.key ?? null;
+
 	return (
-		<Stack
-			direction="row"
-			spacing={0.75}
-			useFlexGap
-			sx={{ flexWrap: 'wrap', alignItems: 'center' }}
-		>
+		<Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
 			{label && (
-				<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mr: 0.5 }}>
+				<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
 					{label}:
 				</Typography>
 			)}
-			{DATE_PRESETS.map((preset) => {
-				const range = getDatePresetRange(preset.key);
-				const active = desde === range.desde && hasta === range.hasta;
-				return (
-					<Chip
-						key={preset.key}
-						size="small"
-						label={preset.label}
-						clickable={!disabled}
-						disabled={disabled}
-						color={active ? 'primary' : 'default'}
-						variant={active ? 'filled' : 'outlined'}
-						onClick={() => onSelect(range)}
-					/>
-				);
-			})}
+			<ToggleButtonGroup
+				exclusive
+				size="small"
+				disabled={disabled}
+				value={activeKey}
+				aria-label={label ?? 'Períodos rápidos'}
+				onChange={(_, key: (typeof DATE_PRESETS)[number]['key'] | null) => {
+					if (key !== null) {
+						onSelect(getDatePresetRange(key));
+					}
+				}}
+			>
+				{DATE_PRESETS.map((preset) => (
+					<ToggleButton key={preset.key} value={preset.key}>
+						{preset.label}
+					</ToggleButton>
+				))}
+			</ToggleButtonGroup>
 		</Stack>
 	);
 }

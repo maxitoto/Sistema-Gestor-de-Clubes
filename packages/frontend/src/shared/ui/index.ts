@@ -10,3 +10,4 @@ export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { InfoTooltip } from './InfoTooltip';
 export { KpiCard, type KpiCardProps, type KpiTone } from './KpiCard';
 export { PageHeader, type PageHeaderProps } from './PageHeader';
+export { StepBadge } from './StepBadge';

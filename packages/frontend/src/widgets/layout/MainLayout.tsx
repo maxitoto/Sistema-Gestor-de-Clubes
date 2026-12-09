@@ -16,7 +16,6 @@ import {
 	AppBar,
 	Avatar,
 	Box,
-	Chip,
 	Divider,
 	Drawer,
 	IconButton,
@@ -117,6 +116,13 @@ export const MainLayout = () => {
 	const { toggleColorMode, mode } = useContext(ThemeModeContext);
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
+	const closeMobileDrawer = () => setMobileOpen(false);
+	const closeAccountMenu = () => {
+		if (document.activeElement instanceof HTMLElement) {
+			document.activeElement.blur();
+		}
+		setAccountAnchor(null);
+	};
 	const { data: clubConfig } = useClubConfig({ cacheScope, enabled: profileStatus === 'ready' });
 	const { data: clubLogo } = useClubLogo({
 		clubId: clubConfig?.id,
@@ -156,9 +162,8 @@ export const MainLayout = () => {
 					display: 'block',
 					px: 1.5,
 					py: 0.75,
-					fontWeight: 700,
-					letterSpacing: '0.06em',
-					fontSize: '0.6875rem',
+					fontWeight: 600,
+					fontSize: '0.75rem',
 				}}
 			>
 				{title}
@@ -172,7 +177,7 @@ export const MainLayout = () => {
 							component={NavLink}
 							to={to}
 							className={forceActive ? 'active' : ''}
-							onClick={() => setMobileOpen(false)}
+							onClick={closeMobileDrawer}
 							sx={{
 								position: 'relative',
 								mb: 0.5,
@@ -249,17 +254,8 @@ export const MainLayout = () => {
 			</Box>
 			<Divider />
 			<Box sx={{ py: 1.5, overflowY: 'auto', flex: 1 }}>
-				{renderNavSection('OPERACIÓN', operacionItems)}
-				{administracionItems.length > 0 && renderNavSection('ADMINISTRACIÓN', administracionItems)}
-			</Box>
-			<Divider />
-			<Box sx={{ p: 2 }}>
-				<Chip
-					size="small"
-					color={isAdmin ? 'info' : 'default'}
-					label={`Rol: ${roleLabel}`}
-					sx={{ width: '100%' }}
-				/>
+				{renderNavSection('Operación', operacionItems)}
+				{administracionItems.length > 0 && renderNavSection('Administración', administracionItems)}
 			</Box>
 		</Box>
 	);
@@ -274,8 +270,8 @@ export const MainLayout = () => {
 				<Drawer
 					variant="temporary"
 					open={mobileOpen}
-					onClose={() => setMobileOpen(false)}
-					slotProps={{ paper: { sx: { width: sidebarWidth } }, root: { keepMounted: true } }}
+					onClose={closeMobileDrawer}
+					slotProps={{ paper: { sx: { width: sidebarWidth } } }}
 					sx={{ display: { xs: 'block', md: 'none' } }}
 				>
 					{sidebar}
@@ -395,7 +391,7 @@ export const MainLayout = () => {
 						<Menu
 							anchorEl={accountAnchor}
 							open={Boolean(accountAnchor)}
-							onClose={() => setAccountAnchor(null)}
+							onClose={closeAccountMenu}
 							anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
 							transformOrigin={{ vertical: 'top', horizontal: 'right' }}
 							slotProps={{ paper: { sx: { minWidth: 230, mt: 1, borderRadius: 2 } } }}
@@ -414,7 +410,7 @@ export const MainLayout = () => {
 							<MenuItem
 								component={NavLink}
 								to="/cambiar-contrasena"
-								onClick={() => setAccountAnchor(null)}
+								onClick={closeAccountMenu}
 								sx={{ gap: 1.25, py: 1 }}
 							>
 								<VpnKeyOutlinedIcon fontSize="small" color="action" />
@@ -423,7 +419,7 @@ export const MainLayout = () => {
 							<MenuItem
 								disabled={isSigningOut}
 								onClick={() => {
-									setAccountAnchor(null);
+									closeAccountMenu();
 									void logout();
 								}}
 								sx={{ gap: 1.25, py: 1, color: 'error.main' }}

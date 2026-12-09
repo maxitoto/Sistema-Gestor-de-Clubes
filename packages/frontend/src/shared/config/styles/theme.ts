@@ -9,6 +9,67 @@ interface AlertToneStyle {
 	icon: string;
 }
 
+interface ToggleToneStyle {
+	bg: string;
+	color: string;
+	border: string;
+	hoverBg: string;
+	selectedBg: string;
+	selectedColor: string;
+	selectedHoverBg: string;
+}
+
+function createToggleButtonOverrides(tones: ToggleToneStyle) {
+	return {
+		MuiToggleButtonGroup: {
+			styleOverrides: {
+				root: {
+					borderRadius: 7,
+					'@media (max-width: 599.95px)': {
+						flexWrap: 'wrap',
+						gap: 6,
+						'& .MuiToggleButtonGroup-grouped': {
+							marginLeft: '0 !important',
+							borderLeft: `1px solid ${tones.border} !important`,
+							borderRadius: '7px !important',
+						},
+						'& .MuiToggleButtonGroup-grouped.Mui-selected': {
+							borderColor: `${tones.selectedBg} !important`,
+						},
+					},
+				},
+			},
+		},
+		MuiToggleButton: {
+			styleOverrides: {
+				root: {
+					textTransform: 'none' as const,
+					fontWeight: 600,
+					fontSize: '0.8125rem',
+					lineHeight: 1.3,
+					minHeight: 32,
+					padding: '5px 12px',
+					whiteSpace: 'nowrap' as const,
+					color: tones.color,
+					backgroundColor: tones.bg,
+					borderColor: tones.border,
+					'&:hover': {
+						backgroundColor: tones.hoverBg,
+					},
+					'&.Mui-selected': {
+						backgroundColor: tones.selectedBg,
+						color: tones.selectedColor,
+						borderColor: tones.selectedBg,
+						'&:hover': {
+							backgroundColor: tones.selectedHoverBg,
+						},
+					},
+				},
+			},
+		},
+	};
+}
+
 function createAlertStyleOverrides(tones: Record<AlertToneKey, AlertToneStyle>) {
 	return {
 		root: {
@@ -77,7 +138,14 @@ const sharedOptions: ThemeOptions = {
 			defaultProps: { disableElevation: true },
 			styleOverrides: {
 				root: { borderRadius: 7, minHeight: 36, paddingInline: 14 },
-				sizeSmall: { minHeight: 30, paddingInline: 10, fontSize: '0.8125rem' },
+				sizeSmall: {
+					minHeight: 32,
+					paddingInline: 10,
+					fontSize: '0.8125rem',
+					'@media (max-width: 599.95px)': {
+						minHeight: 36,
+					},
+				},
 			},
 		},
 		MuiTextField: { defaultProps: { variant: 'outlined', size: 'small' } },
@@ -137,6 +205,10 @@ const sharedOptions: ThemeOptions = {
 				actions: {
 					'@media (max-width: 599.95px)': {
 						marginLeft: 4,
+						'& .MuiIconButton-root': {
+							minWidth: 36,
+							minHeight: 36,
+						},
 					},
 				},
 			},
@@ -252,6 +324,15 @@ export const lightTheme = createTheme({
 				arrow: { color: '#0F172A' },
 			},
 		},
+		...createToggleButtonOverrides({
+			bg: '#FFFFFF',
+			color: '#334155',
+			border: '#E2E8F0',
+			hoverBg: '#F8FAFC',
+			selectedBg: '#2563EB',
+			selectedColor: '#FFFFFF',
+			selectedHoverBg: '#1D4ED8',
+		}),
 	},
 });
 
@@ -378,5 +459,14 @@ export const darkTheme = createTheme({
 				arrow: { color: '#E2E8F0' },
 			},
 		},
+		...createToggleButtonOverrides({
+			bg: '#182235',
+			color: '#CBD5E1',
+			border: '#334155',
+			hoverBg: 'rgba(148, 163, 184, 0.12)',
+			selectedBg: '#93B4FF',
+			selectedColor: '#0F172A',
+			selectedHoverBg: '#BFDBFE',
+		}),
 	},
 });

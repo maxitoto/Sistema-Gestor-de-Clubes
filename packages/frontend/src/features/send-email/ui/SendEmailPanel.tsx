@@ -25,6 +25,7 @@ import {
 	validarTextoCorreo,
 	vistaPreviaCorreo,
 } from '#shared/lib/comunicaciones';
+import { StepBadge } from '#shared/ui';
 import type { AvisoPayload, AvisoResult } from '../api/email.api';
 import { RequestIdentity } from '../model/requestIdentity';
 import { useAvisoManual, useEmailTemplates } from '../model/useEmail';
@@ -167,7 +168,7 @@ export function SendEmailPanel({
 		<Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
 			<Stack spacing={2.25}>
 				<Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-					<Chip size="small" color="primary" label="Paso 2" />
+					<StepBadge step={2} />
 					<Typography component="h2" variant="h6">
 						Mensaje y vista previa
 					</Typography>
@@ -285,7 +286,7 @@ export function SendEmailPanel({
 
 				<Paper variant="outlined" sx={{ p: 2, bgcolor: 'action.hover' }}>
 					<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
-						VISTA PREVIA DE EJEMPLO (DATOS ILUSTRATIVOS)
+						Vista previa de ejemplo (datos ilustrativos)
 					</Typography>
 					<Typography variant="subtitle2" sx={{ fontWeight: 700, mt: 1, overflowWrap: 'anywhere' }}>
 						{previewSubject || 'Sin asunto todavía'}
@@ -395,7 +396,7 @@ export function SendEmailPanel({
 
 							<Paper variant="outlined" sx={{ p: 2 }}>
 								<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
-									VISTA PREVIA (CADA SOCIO VERÁ SUS PROPIOS DATOS)
+									Vista previa (cada socio verá sus propios datos)
 								</Typography>
 								<Typography
 									variant="subtitle2"

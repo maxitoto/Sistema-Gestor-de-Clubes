@@ -2,6 +2,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import {
 	Alert,
+	Box,
 	Button,
 	Chip,
 	CircularProgress,
@@ -18,6 +19,8 @@ import {
 	TableHead,
 	TablePagination,
 	TableRow,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -149,25 +152,26 @@ function Plantillas() {
 
 			<Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
 				<Stack spacing={2.25}>
-					<Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
-						{ESTADO_PILLS.map((pill) => {
-							const active = estado === pill.value;
-							return (
-								<Chip
-									key={pill.value}
-									size="small"
-									label={pill.label}
-									clickable
-									color={active ? 'primary' : 'default'}
-									variant={active ? 'filled' : 'outlined'}
-									onClick={() => {
-										setEstado(pill.value);
-										setPage(1);
-									}}
-								/>
-							);
-						})}
-					</Stack>
+					<Box>
+						<ToggleButtonGroup
+							exclusive
+							size="small"
+							value={estado}
+							aria-label="Filtrar plantillas por estado"
+							onChange={(_, next: (typeof ESTADO_PILLS)[number]['value'] | null) => {
+								if (next !== null) {
+									setEstado(next);
+									setPage(1);
+								}
+							}}
+						>
+							{ESTADO_PILLS.map((pill) => (
+								<ToggleButton key={pill.value} value={pill.value}>
+									{pill.label}
+								</ToggleButton>
+							))}
+						</ToggleButtonGroup>
+					</Box>
 
 					{success && (
 						<Alert severity="success" onClose={() => setSuccess('')}>
@@ -226,7 +230,7 @@ function Plantillas() {
 										</Button>
 									) : (
 										<Button
-											variant="contained"
+											variant="outlined"
 											size="small"
 											startIcon={<AddOutlinedIcon />}
 											onClick={() => {
@@ -242,7 +246,7 @@ function Plantillas() {
 							/>
 						) : (
 							<>
-								<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
+								<TableContainer>
 									<Table size="small" aria-label="Plantillas de correo" sx={{ minWidth: 640 }}>
 										<TableHead>
 											<TableRow>

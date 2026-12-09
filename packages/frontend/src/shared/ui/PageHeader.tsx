@@ -4,11 +4,12 @@ import type { ReactNode } from 'react';
 export interface PageHeaderProps {
 	title: string;
 	subtitle?: string;
+	badge?: ReactNode;
 	actions?: ReactNode;
 	back?: ReactNode;
 }
 
-export function PageHeader({ title, subtitle, actions, back }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, badge, actions, back }: PageHeaderProps) {
 	return (
 		<Stack spacing={1}>
 			{back && <Box sx={{ alignSelf: 'flex-start' }}>{back}</Box>}
@@ -18,9 +19,17 @@ export function PageHeader({ title, subtitle, actions, back }: PageHeaderProps) 
 				sx={{ alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between' }}
 			>
 				<Box sx={{ minWidth: 0 }}>
-					<Typography component="h1" variant="h4">
-						{title}
-					</Typography>
+					<Stack
+						direction="row"
+						spacing={1.25}
+						useFlexGap
+						sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+					>
+						<Typography component="h1" variant="h4">
+							{title}
+						</Typography>
+						{badge}
+					</Stack>
 					{subtitle && (
 						<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
 							{subtitle}

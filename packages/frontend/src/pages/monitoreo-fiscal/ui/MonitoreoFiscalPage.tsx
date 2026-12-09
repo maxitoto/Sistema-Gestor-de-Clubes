@@ -352,9 +352,7 @@ function MonitoreoPanel() {
 							</Alert>
 						) : (
 							<>
-								<Box
-									sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5, overflow: 'hidden' }}
-								>
+								<Box>
 									<TableContainer>
 										<Table
 											size="small"
@@ -574,21 +572,7 @@ function MonitoreoPanel() {
 					aria-labelledby="monitoreo-detalle-title"
 					onClose={() => setDetail(null)}
 				>
-					<DialogTitle id="monitoreo-detalle-title">
-						<Stack
-							direction="row"
-							spacing={1}
-							useFlexGap
-							sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-						>
-							<span>Detalle fiscal</span>
-							<Chip
-								size="small"
-								color={chipEstadoFiscal(detail.estadoFiscal).color}
-								label={chipEstadoFiscal(detail.estadoFiscal).label}
-							/>
-						</Stack>
-					</DialogTitle>
+					<DialogTitle id="monitoreo-detalle-title">Detalle fiscal</DialogTitle>
 					<DialogContent dividers>
 						<Stack spacing={2.25}>
 							<Paper variant="outlined" sx={{ p: 2, bgcolor: 'action.hover' }}>

@@ -24,6 +24,8 @@ import {
 	TableSortLabel,
 	Tabs,
 	TextField,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -461,42 +463,45 @@ function PagosPanel({
 							<Tab value="pagos" label="Historial de cobros" sx={{ minHeight: 42 }} />
 						</Tabs>
 
-						<Stack
-							direction="row"
-							spacing={0.75}
-							useFlexGap
-							sx={{ flexWrap: 'wrap', alignItems: 'center' }}
-						>
-							{tab === 'cuotas'
-								? PILLS_CUOTA.map((pill) => {
-										const active = criteria.estado_cuota === pill.value;
-										return (
-											<Chip
-												key={pill.value}
-												size="small"
-												label={pill.label}
-												clickable
-												color={active ? 'primary' : 'default'}
-												variant={active ? 'filled' : 'outlined'}
-												onClick={() => update('estado_cuota', pill.value)}
-											/>
-										);
-									})
-								: PILLS_RECIBO.map((pill) => {
-										const active = criteria.estado_recibo === pill.value;
-										return (
-											<Chip
-												key={pill.value}
-												size="small"
-												label={pill.label}
-												clickable
-												color={active ? 'primary' : 'default'}
-												variant={active ? 'filled' : 'outlined'}
-												onClick={() => update('estado_recibo', pill.value)}
-											/>
-										);
-									})}
-						</Stack>
+						<Box>
+							{tab === 'cuotas' ? (
+								<ToggleButtonGroup
+									exclusive
+									size="small"
+									value={criteria.estado_cuota}
+									aria-label="Filtrar cuotas por estado"
+									onChange={(_, next: (typeof PILLS_CUOTA)[number]['value'] | null) => {
+										if (next !== null) {
+											update('estado_cuota', next);
+										}
+									}}
+								>
+									{PILLS_CUOTA.map((pill) => (
+										<ToggleButton key={pill.value} value={pill.value}>
+											{pill.label}
+										</ToggleButton>
+									))}
+								</ToggleButtonGroup>
+							) : (
+								<ToggleButtonGroup
+									exclusive
+									size="small"
+									value={criteria.estado_recibo}
+									aria-label="Filtrar cobros por estado fiscal"
+									onChange={(_, next: (typeof PILLS_RECIBO)[number]['value'] | null) => {
+										if (next !== null) {
+											update('estado_recibo', next);
+										}
+									}}
+								>
+									{PILLS_RECIBO.map((pill) => (
+										<ToggleButton key={pill.value} value={pill.value}>
+											{pill.label}
+										</ToggleButton>
+									))}
+								</ToggleButtonGroup>
+							)}
+						</Box>
 					</Stack>
 
 					{socioId && !invalidSocio && (
@@ -807,9 +812,7 @@ function PagosPanel({
 						</Alert>
 					) : (
 						<>
-							<Box
-								sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5, overflow: 'hidden' }}
-							>
+							<Box>
 								<TableContainer>
 									<Table
 										size="small"

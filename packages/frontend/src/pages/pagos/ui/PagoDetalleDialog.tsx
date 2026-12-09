@@ -23,7 +23,6 @@ import { AnularCobroSection } from '#features/anular-cobro';
 import { FiscalComprobantePanel } from '#features/comprobante-fiscal';
 import {
 	esUuidCobranza,
-	type FilaCobranza,
 	fechaCobranza,
 	monedaCobranza,
 	periodoCobranza,
@@ -33,28 +32,6 @@ import {
 	actualizarLecturasCobroFiscal,
 	observarEstadoFiscalDelCobro,
 } from '../model/sincronizacionFiscalPago';
-
-function chipFiscalDetalle(estado: FilaCobranza['estado_fiscal']): {
-	label: string;
-	color: 'success' | 'warning' | 'error' | 'default';
-} {
-	if (estado === 'valido') {
-		return { label: 'ARCA autorizado', color: 'success' };
-	}
-	if (estado === 'fallido') {
-		return { label: 'Error ARCA', color: 'error' };
-	}
-	if (estado === 'anulacion_pendiente') {
-		return { label: 'Anulación pendiente', color: 'warning' };
-	}
-	if (estado === 'pendiente_cae') {
-		return { label: 'Pendiente ARCA', color: 'warning' };
-	}
-	if (estado === 'anulado') {
-		return { label: 'Documento anulado', color: 'default' };
-	}
-	return { label: 'Sin comprobante', color: 'default' };
-}
 
 function DetailField({
 	label,
@@ -118,8 +95,6 @@ export function PagoDetalleDialog({
 		return observarEstadoFiscalDelCobro(queryClient, cacheScope, pagoId, pago.comprobante_id);
 	}, [queryClient, cacheScope, pagoId, pago?.comprobante_id, profileStatus, isSigningOut]);
 
-	const fiscalChip = pago ? chipFiscalDetalle(pago.estado_fiscal) : null;
-
 	return (
 		<Dialog open fullWidth maxWidth="md" aria-labelledby="pago-detalle-title" onClose={onClose}>
 			<DialogTitle id="pago-detalle-title">
@@ -136,16 +111,11 @@ export function PagoDetalleDialog({
 					>
 						<span>Detalle del cobro</span>
 						{pago && (
-							<>
-								<Chip
-									size="small"
-									label={pago.estado_pago === 'anulado' ? 'Cobro anulado' : 'Cobro confirmado'}
-									color={pago.estado_pago === 'anulado' ? 'default' : 'success'}
-								/>
-								{fiscalChip && (
-									<Chip size="small" color={fiscalChip.color} label={fiscalChip.label} />
-								)}
-							</>
+							<Chip
+								size="small"
+								label={pago.estado_pago === 'anulado' ? 'Cobro anulado' : 'Cobro confirmado'}
+								color={pago.estado_pago === 'anulado' ? 'default' : 'success'}
+							/>
 						)}
 					</Stack>
 					{pago && (

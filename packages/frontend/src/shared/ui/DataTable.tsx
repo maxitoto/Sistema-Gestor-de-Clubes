@@ -90,15 +90,7 @@ export function DataTable<T, SortField extends string = string>({
 
 	return (
 		<>
-			<Box
-				sx={{
-					position: 'relative',
-					border: 1,
-					borderColor: 'divider',
-					borderRadius: 1.5,
-					overflow: 'hidden',
-				}}
-			>
+			<Box sx={{ position: 'relative' }}>
 				{showFetching && (
 					<LinearProgress
 						aria-label={`Actualizando ${ariaLabel.toLowerCase()}`}

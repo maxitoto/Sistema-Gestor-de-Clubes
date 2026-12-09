@@ -19,6 +19,8 @@ import {
 	TablePagination,
 	TableRow,
 	TextField,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -197,23 +199,24 @@ function UsuariosPanel({
 							useFlexGap
 							sx={{ flexWrap: 'wrap', alignItems: 'center' }}
 						>
-							{ESTADO_PILLS.map((pill) => {
-								const active = estado === pill.value;
-								return (
-									<Chip
-										key={pill.value}
-										size="small"
-										label={pill.label}
-										clickable
-										color={active ? 'primary' : 'default'}
-										variant={active ? 'filled' : 'outlined'}
-										onClick={() => {
-											setEstado(pill.value);
-											setPage(0);
-										}}
-									/>
-								);
-							})}
+							<ToggleButtonGroup
+								exclusive
+								size="small"
+								value={estado}
+								aria-label="Filtrar usuarios por estado"
+								onChange={(_, next: (typeof ESTADO_PILLS)[number]['value'] | null) => {
+									if (next !== null) {
+										setEstado(next);
+										setPage(0);
+									}
+								}}
+							>
+								{ESTADO_PILLS.map((pill) => (
+									<ToggleButton key={pill.value} value={pill.value}>
+										{pill.label}
+									</ToggleButton>
+								))}
+							</ToggleButtonGroup>
 							{hasAnyFilter && (
 								<Button size="small" color="inherit" onClick={clearFilters}>
 									Limpiar filtros
@@ -235,9 +238,7 @@ function UsuariosPanel({
 						</Alert>
 					) : (
 						<>
-							<Box
-								sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5, overflow: 'hidden' }}
-							>
+							<Box>
 								<TableContainer>
 									<Table aria-label="Usuarios del sistema" size="small">
 										<TableHead>

@@ -3,6 +3,7 @@ import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 import {
 	Alert,
+	Box,
 	Button,
 	Chip,
 	CircularProgress,
@@ -17,6 +18,8 @@ import {
 	TableRow,
 	TableSortLabel,
 	TextField,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -179,27 +182,25 @@ function Historial() {
 						spacing={1.5}
 						sx={{ alignItems: { md: 'center' }, justifyContent: 'space-between' }}
 					>
-						<Stack
-							direction="row"
-							spacing={0.75}
-							useFlexGap
-							sx={{ flexWrap: 'wrap', alignItems: 'center' }}
-						>
-							{ESTADO_PILLS.map((pill) => {
-								const active = c.estado === pill.value;
-								return (
-									<Chip
-										key={pill.value}
-										size="small"
-										label={pill.label}
-										clickable
-										color={active ? 'primary' : 'default'}
-										variant={active ? 'filled' : 'outlined'}
-										onClick={() => setC({ ...c, estado: pill.value, page: 1 })}
-									/>
-								);
-							})}
-						</Stack>
+						<Box>
+							<ToggleButtonGroup
+								exclusive
+								size="small"
+								value={c.estado}
+								aria-label="Filtrar envíos por estado"
+								onChange={(_, next: (typeof ESTADO_PILLS)[number]['value'] | null) => {
+									if (next !== null) {
+										setC({ ...c, estado: next, page: 1 });
+									}
+								}}
+							>
+								{ESTADO_PILLS.map((pill) => (
+									<ToggleButton key={pill.value} value={pill.value}>
+										{pill.label}
+									</ToggleButton>
+								))}
+							</ToggleButtonGroup>
+						</Box>
 
 						<Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
 							{hasAnyFilter && (
@@ -350,7 +351,7 @@ function Historial() {
 										</Button>
 									) : (
 										<Button
-											variant="contained"
+											variant="outlined"
 											size="small"
 											component={Link}
 											to="/comunicaciones/redactar"
@@ -362,7 +363,7 @@ function Historial() {
 							/>
 						) : (
 							<>
-								<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
+								<TableContainer>
 									<Table
 										size="small"
 										aria-label="Historial de comunicaciones"

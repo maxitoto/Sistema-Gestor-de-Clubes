@@ -16,6 +16,10 @@ export const AuthLayout = () => {
 				display: 'flex',
 				flexDirection: 'column',
 				bgcolor: 'background.default',
+				backgroundImage:
+					mode === 'dark'
+						? 'radial-gradient(circle at 50% 0%, rgba(147, 180, 255, 0.08), transparent 60%)'
+						: 'radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.06), transparent 60%)',
 			}}
 		>
 			<Box sx={{ position: 'absolute', top: 16, right: 16 }}>
@@ -38,6 +42,12 @@ export const AuthLayout = () => {
 					justifyContent: 'center',
 					px: 2,
 					py: 8,
+					'& .MuiPaper-root': {
+						boxShadow:
+							mode === 'dark'
+								? '0 10px 30px rgba(2, 6, 23, 0.45)'
+								: '0 10px 30px rgba(15, 23, 42, 0.06)',
+					},
 				}}
 			>
 				<Outlet />

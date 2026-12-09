@@ -260,7 +260,7 @@ function InscribirSocioContent({ open, onClose, socio }: InscribirSocioDialogPro
 						)}
 						{(categorias.data ?? []).map((item) => (
 							<MenuItem key={item.id} value={item.id}>
-								{item.nombre} — arancel mensual {money.format(item.arancel_mensual)}
+								{item.nombre} · arancel mensual {money.format(item.arancel_mensual)}
 							</MenuItem>
 						))}
 					</TextField>

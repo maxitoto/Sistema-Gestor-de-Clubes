@@ -14,6 +14,8 @@ import {
 	Radio,
 	Stack,
 	TextField,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -399,24 +401,25 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 							useFlexGap
 							sx={{ flexWrap: 'wrap', alignItems: 'center' }}
 						>
-							{ESTADO_PILLS.map((pill) => {
-								const active = estado === pill.value;
-								return (
-									<Chip
-										key={pill.value}
-										size="small"
-										label={pill.label}
-										clickable
-										color={active ? 'primary' : 'default'}
-										variant={active ? 'filled' : 'outlined'}
-										onClick={() => {
-											clearSelection();
-											setPage(1);
-											setEstado(pill.value);
-										}}
-									/>
-								);
-							})}
+							<ToggleButtonGroup
+								exclusive
+								size="small"
+								value={estado}
+								aria-label="Filtrar socios por estado"
+								onChange={(_, next: (typeof ESTADO_PILLS)[number]['value'] | null) => {
+									if (next !== null) {
+										clearSelection();
+										setPage(1);
+										setEstado(next);
+									}
+								}}
+							>
+								{ESTADO_PILLS.map((pill) => (
+									<ToggleButton key={pill.value} value={pill.value}>
+										{pill.label}
+									</ToggleButton>
+								))}
+							</ToggleButtonGroup>
 
 							<Button
 								size="small"
@@ -711,7 +714,7 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 											</Button>
 										) : (
 											<Button
-												variant="contained"
+												variant="outlined"
 												size="small"
 												startIcon={<AddIcon />}
 												onClick={() => setCreateOpen(true)}
