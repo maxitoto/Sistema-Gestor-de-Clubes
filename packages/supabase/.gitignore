@@ -3,6 +3,8 @@
 .deno
 node_modules
 
+migrations
+migrations/*
 
 .env
 .env.production
