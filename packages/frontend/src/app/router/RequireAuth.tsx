@@ -1,23 +1,22 @@
-// src/app/router/RequireAuth.tsx
-
-import { CircularProgress } from '@mui/material';
+import { Box, CircularProgress } from '@mui/material';
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '#entities/session';
+import { useAuth } from '#shared/auth';
 
-// src/app/router/RequireAuth.tsx
 export const RequireAuth = () => {
 	const { session, perfil, isLoading } = useAuth();
 
 	if (isLoading) {
-		return <CircularProgress />; // muestra la rueda
+		return (
+			<Box
+				sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}
+			>
+				<CircularProgress />
+			</Box>
+		);
 	}
 
-	if (!session) {
+	if (!session || !perfil) {
 		return <Navigate to="/login" replace />;
-	}
-
-	if (!perfil) {
-		return <CircularProgress />;
 	}
 
 	return <Outlet />;

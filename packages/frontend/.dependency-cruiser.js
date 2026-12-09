@@ -6,125 +6,149 @@ module.exports = {
 
 	forbidden: [
 		// ==========================================
-		// FSD — JERARQUÍA VERTICAL (sin cambios, correctas)
+		// FSD v2.1 — CAPAS PROHIBIDAS / DESACONSEJADAS
+		// ==========================================
+		{
+			name: 'no-processes-layer',
+			comment: 'La capa processes/ está deprecada en FSD v2.1.',
+			severity: 'error',
+			from: {},
+			to: { path: '^src/processes(/|$)' },
+		},
+		{
+			name: 'no-widgets-layer',
+			comment:
+				'La capa widgets/ está desaconsejada en FSD v2.1. Usa app/ (layouts), pages/ (bloques de una página), features/ (acciones reutilizadas) o shared/ui (UI pura).',
+			severity: 'error',
+			from: {},
+			to: { path: '^src/widgets(/|$)' },
+		},
+		{
+			name: 'no-technical-segments-in-shared',
+			comment:
+				'Regla 4-4 (desegmentación): no agrupar en shared/ por tipo técnico (types, utils, helpers, hooks, components) ni crear src/assets/.',
+			severity: 'error',
+			from: {},
+			to: { path: '^src/(assets|shared/(types|utils|helpers|hooks|components))(/|$)' },
+		},
+
+		// ==========================================
+		// FSD — JERARQUÍA VERTICAL
 		// ==========================================
 		{
 			name: 'shared-no-depende-de-capas-superiores',
-			comment:
-				'shared es la capa más baja del FSD. No puede importar de entities, features, widgets, pages ni app. Solo puede importar de sí misma.',
+			comment: 'shared es la capa más baja. Solo puede importar de sí misma.',
 			severity: 'error',
 			from: { path: '^src/shared' },
-			to: { path: '^src/(entities|features|widgets|pages|app)' },
+			to: { path: '^src/(entities|features|pages|app)' },
 		},
 		{
 			name: 'entities-solo-importa-de-shared',
-			comment:
-				'entities es la segunda capa más baja. Solo puede importar de shared. Prohibido importar de features, widgets, pages o app.',
+			comment: 'entities solo puede importar de shared.',
 			severity: 'error',
 			from: { path: '^src/entities' },
-			to: { path: '^src/(features|widgets|pages|app)' },
+			to: { path: '^src/(features|pages|app)' },
 		},
 		{
 			name: 'features-solo-importa-de-entities-y-shared',
-			comment:
-				'features puede importar de entities y shared (capas inferiores). Prohibido importar de widgets, pages o app (capas superiores).',
+			comment: 'features solo puede importar de entities y shared.',
 			severity: 'error',
 			from: { path: '^src/features' },
-			to: { path: '^src/(widgets|pages|app)' },
-		},
-		{
-			name: 'widgets-solo-importa-de-features-entities-y-shared',
-			comment:
-				'widgets puede importar de features, entities y shared. Prohibido importar de pages o app.',
-			severity: 'error',
-			from: { path: '^src/widgets' },
 			to: { path: '^src/(pages|app)' },
 		},
 		{
-			name: 'pages-solo-importa-de-widgets-features-entities-y-shared',
-			comment:
-				'pages puede importar de widgets, features, entities y shared. Prohibido importar de app (pages no debe conocer el router ni los providers globales).',
+			name: 'pages-solo-importa-de-capas-inferiores',
+			comment: 'pages no puede importar de app.',
 			severity: 'error',
 			from: { path: '^src/pages' },
 			to: { path: '^src/app' },
 		},
 
 		// ==========================================
-		// FSD — AISLAMIENTO ENTRE SLICES (con backreference)
+		// FSD — AISLAMIENTO ENTRE SLICES
 		// ==========================================
 		{
+			name: 'slices-de-pages-no-se-importan-entre-si',
+			comment: 'Dos slices distintas dentro de pages/ no pueden importarse entre sí.',
+			severity: 'error',
+			from: { path: '^src/pages/([^/]+)/' },
+			to: { path: '^src/pages/(?!$1/)([^/]+)/' },
+		},
+		{
 			name: 'slices-de-features-no-se-importan-entre-si',
-			comment:
-				'Dos slices distintas dentro de features/ no pueden importarse entre sí. Los archivos de una misma slice sí pueden importarse libremente (por eso el backreference $1 excluye el propio slice).',
+			comment: 'Dos slices distintas dentro de features/ no pueden importarse entre sí.',
 			severity: 'error',
 			from: { path: '^src/features/([^/]+)/' },
-			to: { path: '^src/features/(?!$1)([^/]+)/' },
+			to: { path: '^src/features/(?!$1/)([^/]+)/' },
 		},
 		{
 			name: 'slices-de-entities-no-se-importan-entre-si',
 			comment:
-				'Dos slices distintas dentro de entities/ no pueden importarse entre sí. Si dos entidades necesitan compartir algo, ese algo debe bajar a shared.',
+				'Dos slices distintas dentro de entities/ no pueden importarse entre sí (salvo @x documentado como último recurso).',
 			severity: 'error',
 			from: { path: '^src/entities/([^/]+)/' },
-			to: { path: '^src/entities/(?!$1)([^/]+)/' },
-		},
-		{
-			name: 'slices-de-widgets-no-se-importan-entre-si',
-			comment:
-				'Dos slices distintas dentro de widgets/ no pueden importarse entre sí. Si dos widgets comparten lógica, debe extraerse a features o entities.',
-			severity: 'error',
-			from: { path: '^src/widgets/([^/]+)/' },
-			to: { path: '^src/widgets/(?!$1)([^/]+)/' },
+			to: {
+				path: '^src/entities/(?!$1/)([^/]+)/',
+				pathNot: '^src/entities/[^/]+/@x/',
+			},
 		},
 
 		// ==========================================
-		// FSD — PUBLIC API (imports entre capas)
-		// Solo permite archivos index.ts(x|js|jsx) como API pública.
-		// Al separar por capa origen, excluimos same-slice de forma natural.
+		// FSD — PUBLIC API (solo index.ts raíz de slice o segmento)
 		// ==========================================
 		{
 			name: 'app-solo-importa-por-barrel-de-capas-inferiores',
 			comment:
-				'app debe importar de pages, widgets, features y entities únicamente a través de su index.ts (API pública). Prohibido el deep import a archivos internos.',
+				'app solo importa de pages, features y entities a través del index.ts raíz de cada slice.',
 			severity: 'error',
 			from: { path: '^src/app/' },
 			to: {
-				path: '^src/(pages|widgets|features|entities)/.+',
-				pathNot: 'index\\.(ts|tsx|js|jsx)$',
+				path: '^src/(pages|features|entities)/([^/]+)/.+',
+				pathNot: '^src/(pages|features|entities)/[^/]+/index\\.(ts|tsx|js|jsx)$',
 			},
 		},
 		{
 			name: 'pages-solo-importa-por-barrel-de-capas-inferiores',
 			comment:
-				'pages debe importar de widgets, features y entities únicamente a través de su index.ts. Prohibido el deep import a archivos internos de esas capas.',
+				'pages solo importa de features y entities a través del index.ts raíz de cada slice.',
 			severity: 'error',
 			from: { path: '^src/pages/' },
 			to: {
-				path: '^src/(widgets|features|entities)/.+',
-				pathNot: 'index\\.(ts|tsx|js|jsx)$',
-			},
-		},
-		{
-			name: 'widgets-solo-importa-por-barrel-de-capas-inferiores',
-			comment:
-				'widgets debe importar de features y entities únicamente a través de su index.ts. Prohibido el deep import a archivos internos.',
-			severity: 'error',
-			from: { path: '^src/widgets/' },
-			to: {
-				path: '^src/(features|entities)/.+',
-				pathNot: 'index\\.(ts|tsx|js|jsx)$',
+				path: '^src/(features|entities)/([^/]+)/.+',
+				pathNot: '^src/(features|entities)/[^/]+/index\\.(ts|tsx|js|jsx)$',
 			},
 		},
 		{
 			name: 'features-solo-importa-por-barrel-de-entities',
-			comment:
-				'features debe importar de entities únicamente a través de su index.ts. Prohibido el deep import a archivos internos de entities.',
+			comment: 'features solo importa de entities a través del index.ts raíz de cada slice.',
 			severity: 'error',
 			from: { path: '^src/features/' },
 			to: {
-				path: '^src/entities/.+',
-				pathNot: 'index\\.(ts|tsx|js|jsx)$',
+				path: '^src/entities/([^/]+)/.+',
+				pathNot: '^src/entities/[^/]+/index\\.(ts|tsx|js|jsx)$',
 			},
+		},
+		{
+			name: 'public-api-shared-segments',
+			comment:
+				'Las capas superiores deben importar de shared únicamente a través del index.ts de cada segmento (ej. #shared/ui, #shared/api, #shared/auth).',
+			severity: 'error',
+			from: { path: '^src/(app|pages|features|entities)/' },
+			to: {
+				path: '^src/shared/[^/]+/.+',
+				pathNot: '^src/shared/[^/]+/index\\.(ts|tsx|js|jsx)$',
+			},
+		},
+
+		// ==========================================
+		// HIGIENE GENERAL
+		// ==========================================
+		{
+			name: 'no-circular',
+			comment: 'No se permiten dependencias circulares.',
+			severity: 'error',
+			from: {},
+			to: { circular: true },
 		},
 	],
 };

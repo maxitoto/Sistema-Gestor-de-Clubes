@@ -34,17 +34,8 @@
 
 		"paths": {
 			"#/*": ["./src/*"],
-			"#app": ["./src/app"],
 			"#app/*": ["./src/app/*"],
-			"#features": ["./src/features"],
-			"#features/*": ["./src/features/*"],
-			"#pages": ["./src/pages"],
 			"#pages/*": ["./src/pages/*"],
-			"#widgets": ["./src/widgets"],
-			"#widgets/*": ["./src/widgets/*"],
-			"#entities": ["./src/entities"],
-			"#entities/*": ["./src/entities/*"],
-			"#shared": ["./src/shared"],
 			"#shared/*": ["./src/shared/*"]
 		}
 	},

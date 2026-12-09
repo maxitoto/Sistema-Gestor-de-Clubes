@@ -1,30 +1,46 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { DashboardPage, LoginPage, SettingsPage, SociosPage } from '#pages';
-import { AuthLayout, MainLayout } from '#widgets/layout';
+import { AuthLayout } from '#app/layouts/AuthLayout';
+import { MainLayout } from '#app/layouts/MainLayout';
+import { AdminPageDemo, PublicPageDemo } from '#pages/demo';
+import { LoginPage } from '#pages/login';
+import { SetPasswordPage } from '#pages/set-password';
+import { UsuariosPage } from '#pages/usuarios';
 import { RequireAuth } from './RequireAuth';
+import { RequireGuest } from './RequireGuest';
 import { RequireRole } from './RequireRole';
 
 export const routerConfig = createBrowserRouter([
 	{
 		element: <AuthLayout />,
-		children: [{ path: '/login', element: <LoginPage /> }],
+		children: [{ path: '/establecer-contrasena', element: <SetPasswordPage /> }],
 	},
 	{
-		element: <MainLayout />,
+		element: <RequireGuest />,
 		children: [
 			{
-				element: <RequireAuth />,
+				element: <AuthLayout />,
+				children: [{ path: '/login', element: <LoginPage /> }],
+			},
+		],
+	},
+	{
+		element: <RequireAuth />,
+		children: [
+			{
+				element: <MainLayout />,
 				children: [
-					{ path: '/', element: <Navigate to="/dashboard" replace /> },
-					{ path: '/dashboard', element: <DashboardPage /> },
-					{ path: '/socios', element: <SociosPage /> },
+					{ path: '/', element: <Navigate to="/public" replace /> },
+					{ path: '/public', element: <PublicPageDemo /> },
 					{
 						element: <RequireRole roles={['admin']} />,
-						children: [{ path: '/settings', element: <SettingsPage /> }],
+						children: [
+							{ path: '/usuarios', element: <UsuariosPage /> },
+							{ path: '/publicPlusAdmin', element: <AdminPageDemo /> },
+						],
 					},
 				],
 			},
 		],
 	},
-	{ path: '*', element: <Navigate to="/dashboard" replace /> },
+	{ path: '*', element: <Navigate to="/public" replace /> },
 ]);

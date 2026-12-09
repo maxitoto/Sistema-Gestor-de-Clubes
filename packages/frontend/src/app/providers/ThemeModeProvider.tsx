@@ -2,7 +2,8 @@
 
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { darkTheme, lightTheme, ThemeModeContext } from '#shared/config/styles';
+import { darkTheme, lightTheme } from '#app/styles/theme';
+import { ThemeModeContext } from '#shared/config';
 
 export const ThemeModeProvider = ({ children }: { children: ReactNode }) => {
 	const [mode, setMode] = useState<'light' | 'dark'>(() => {
