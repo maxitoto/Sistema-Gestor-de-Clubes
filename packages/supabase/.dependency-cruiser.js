@@ -59,15 +59,17 @@ module.exports = {
 
 
     // ============================================================
-    // 3. CORE NO CONOCE LAS EDGE FUNCTIONS
+    // 3. _SHARED NO CONOCE LAS EDGE FUNCTIONS
     // ============================================================
 
     {
-      name: "core-no-depende-de-edge-functions",
+      name: "shared-no-depende-de-edge-functions",
+      comment:
+        "_shared es código reutilizable; no puede conocer ninguna Edge Function concreta.",
       severity: "error",
 
       from: {
-        path: "^functions/_shared/core/",
+        path: "^functions/_shared/",
       },
 
       to: {
@@ -288,6 +290,18 @@ module.exports = {
         path:
           "^functions/_shared/modules/[^/]+/(domain|application|infrastructure)/",
       },
+    },
+
+    // ============================================================
+    // 15. HIGIENE GENERAL
+    // ============================================================
+
+    {
+      name: "no-circular",
+      comment: "No se permiten dependencias circulares entre módulos del backend.",
+      severity: "error",
+      from: {},
+      to: { circular: true },
     },
 
   ],

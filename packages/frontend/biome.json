@@ -27,7 +27,12 @@
 				"noExplicitAny": "error",
 				"noAssignInExpressions": "error",
 				"noDoubleEquals": "error",
-				"noConsole": "warn"
+				"noConsole": {
+					"level": "on",
+					"options": {
+						"allow": ["assert", "error", "info", "warn"]
+					}
+				}
 			},
 			"style": {
 				"noNonNullAssertion": "error",
