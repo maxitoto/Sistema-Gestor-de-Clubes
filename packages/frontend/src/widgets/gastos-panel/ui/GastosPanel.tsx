@@ -1,7 +1,6 @@
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import FilterListOutlinedIcon from '@mui/icons-material/FilterListOutlined';
 import ReceiptOutlinedIcon from '@mui/icons-material/ReceiptOutlined';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
 	Alert,
 	Box,
@@ -14,7 +13,6 @@ import {
 	DialogContent,
 	DialogTitle,
 	Divider,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Stack,
@@ -47,7 +45,13 @@ import { type ColumnaExportacion, ExportGridButton } from '#features/export-grid
 import { GastoEvidencia } from '#features/gasto-evidencia';
 import { rangoDiasCorreo } from '#shared/lib/comunicaciones';
 import { useDebounce } from '#shared/lib/useDebounce';
-import { DataTable, type DataTableColumn, DateRangePresets, EmptyState } from '#shared/ui';
+import {
+	DataTable,
+	type DataTableColumn,
+	DateRangePresets,
+	EmptyState,
+	SearchInput,
+} from '#shared/ui';
 
 const ESTADO_PILLS = [
 	{ value: 'todos', label: 'Todos' },
@@ -386,21 +390,11 @@ function Panel() {
 						spacing={1.5}
 						sx={{ alignItems: { md: 'center' }, justifyContent: 'space-between' }}
 					>
-						<TextField
+						<SearchInput
 							label="Buscar gasto"
 							placeholder="Concepto o descripción…"
-							size="small"
 							value={search}
-							onChange={(e) => setSearch(e.target.value)}
-							slotProps={{
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchOutlinedIcon fontSize="small" color="action" />
-										</InputAdornment>
-									),
-								},
-							}}
+							onValueChange={setSearch}
 							sx={{ flex: 1, minWidth: 230 }}
 						/>
 

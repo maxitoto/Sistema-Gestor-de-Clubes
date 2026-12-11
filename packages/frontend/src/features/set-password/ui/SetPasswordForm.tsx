@@ -1,5 +1,3 @@
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import VpnKeyOutlinedIcon from '@mui/icons-material/VpnKeyOutlined';
 import {
 	Alert,
@@ -7,16 +5,14 @@ import {
 	Button,
 	CircularProgress,
 	Divider,
-	IconButton,
-	InputAdornment,
 	Paper,
 	Stack,
-	TextField,
 	Typography,
 } from '@mui/material';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '#entities/session';
+import { PasswordInput } from '#shared/ui';
 import { updatePassword } from '../api/password.api';
 import {
 	PASSWORD_HELP,
@@ -38,9 +34,6 @@ export function SetPasswordForm({
 	const [password, setPassword] = useState('');
 	const [confirmation, setConfirmation] = useState('');
 	const [currentPassword, setCurrentPassword] = useState('');
-	const [currentVisible, setCurrentVisible] = useState(false);
-	const [visible, setVisible] = useState(false);
-	const [confirmVisible, setConfirmVisible] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [done, setDone] = useState(false);
 	const [linkRequestFailed, setLinkRequestFailed] = useState(false);
@@ -164,90 +157,37 @@ export function SetPasswordForm({
 						{view.showForm && (
 							<Stack component="form" noValidate onSubmit={save} spacing={2}>
 								{change && (
-									<TextField
+									<PasswordInput
 										label="Contraseña actual"
-										type={currentVisible ? 'text' : 'password'}
 										autoComplete="current-password"
 										required
 										value={currentPassword}
 										onChange={(event) => setCurrentPassword(event.target.value)}
 										disabled={saving}
-										slotProps={{
-											input: {
-												endAdornment: (
-													<InputAdornment position="end">
-														<IconButton
-															aria-label={
-																currentVisible
-																	? 'Ocultar contraseña actual'
-																	: 'Mostrar contraseña actual'
-															}
-															onClick={() => setCurrentVisible((value) => !value)}
-															disabled={saving}
-															edge="end"
-														>
-															{currentVisible ? <VisibilityOffIcon /> : <VisibilityIcon />}
-														</IconButton>
-													</InputAdornment>
-												),
-											},
-										}}
+										showLabel="Mostrar contraseña actual"
+										hideLabel="Ocultar contraseña actual"
 									/>
 								)}
-								<TextField
+								<PasswordInput
 									label="Nueva contraseña"
-									type={visible ? 'text' : 'password'}
 									autoComplete="new-password"
 									required
 									value={password}
 									onChange={(event) => setPassword(event.target.value)}
 									disabled={saving}
 									helperText={PASSWORD_HELP}
-									slotProps={{
-										input: {
-											endAdornment: (
-												<InputAdornment position="end">
-													<IconButton
-														aria-label={visible ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}
-														onClick={() => setVisible((value) => !value)}
-														disabled={saving}
-														edge="end"
-													>
-														{visible ? <VisibilityOffIcon /> : <VisibilityIcon />}
-													</IconButton>
-												</InputAdornment>
-											),
-										},
-									}}
+									showLabel="Mostrar nueva contraseña"
+									hideLabel="Ocultar nueva contraseña"
 								/>
-								<TextField
+								<PasswordInput
 									label="Confirmar nueva contraseña"
-									type={confirmVisible ? 'text' : 'password'}
 									autoComplete="new-password"
 									required
 									value={confirmation}
 									onChange={(event) => setConfirmation(event.target.value)}
 									disabled={saving}
-									slotProps={{
-										input: {
-											endAdornment: (
-												<InputAdornment position="end">
-													<IconButton
-														aria-label={
-															confirmVisible
-																? 'Ocultar confirmación de contraseña'
-																: 'Mostrar confirmación de contraseña'
-														}
-														onClick={() => setConfirmVisible((value) => !value)}
-														disabled={saving}
-														edge="end"
-													>
-														{confirmVisible ? <VisibilityOffIcon /> : <VisibilityIcon />}
-													</IconButton>
-												</InputAdornment>
-											),
-										},
-									}}
+									showLabel="Mostrar confirmación de contraseña"
+									hideLabel="Ocultar confirmación de contraseña"
 								/>
 								<Button
 									type="submit"

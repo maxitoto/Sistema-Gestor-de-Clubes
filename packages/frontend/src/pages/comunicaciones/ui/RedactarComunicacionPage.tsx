@@ -1,4 +1,3 @@
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
 	Alert,
 	Box,
@@ -7,7 +6,6 @@ import {
 	Chip,
 	CircularProgress,
 	FormControlLabel,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Stack,
@@ -34,7 +32,7 @@ import { useDeportes } from '#entities/deporte';
 import { useAuth } from '#entities/session';
 import { SendEmailPanel } from '#features/send-email';
 import { monedaCobranza } from '#shared/types/cobranza';
-import { EmptyState, PageHeader, StepBadge } from '#shared/ui';
+import { EmptyState, PageHeader, SearchInput, StepBadge } from '#shared/ui';
 import { ComunicacionesTabs } from './ComunicacionesTabs';
 
 export function RedactarComunicacionPage() {
@@ -273,24 +271,14 @@ function Redactar() {
 							<MenuItem value="aldia">Al día</MenuItem>
 						</TextField>
 
-						<TextField
-							size="small"
+						<SearchInput
 							label="Buscar socio"
 							placeholder="Apellido, DNI o correo…"
 							value={search}
 							disabled={busy}
-							onChange={(e) => {
+							onValueChange={(nextValue) => {
 								clear();
-								setSearch(e.target.value);
-							}}
-							slotProps={{
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchOutlinedIcon fontSize="small" color="action" />
-										</InputAdornment>
-									),
-								},
+								setSearch(nextValue);
 							}}
 						/>
 					</Box>

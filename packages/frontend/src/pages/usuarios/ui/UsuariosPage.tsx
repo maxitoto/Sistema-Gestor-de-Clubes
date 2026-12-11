@@ -1,13 +1,11 @@
 import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 import PersonAddAltOutlinedIcon from '@mui/icons-material/PersonAddAltOutlined';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
 	Alert,
 	Box,
 	Button,
 	Chip,
 	CircularProgress,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Stack,
@@ -33,7 +31,7 @@ import {
 	type Usuario,
 } from '#entities/usuario';
 import { UsuarioActionDialog, UsuarioDialog, UsuarioEstadoDialog } from '#features/manage-usuario';
-import { EmptyState, PageHeader } from '#shared/ui';
+import { EmptyState, PageHeader, SearchInput } from '#shared/ui';
 
 const ESTADO_PILLS = [
 	{ value: 'todos', label: 'Todos' },
@@ -159,21 +157,11 @@ function UsuariosPanel({
 						spacing={1.5}
 						sx={{ alignItems: { md: 'center' }, justifyContent: 'space-between' }}
 					>
-						<TextField
-							size="small"
+						<SearchInput
 							label="Buscar usuario"
 							placeholder="Nombre, apellido o correo…"
 							value={search}
-							onChange={(e) => setSearch(e.target.value)}
-							slotProps={{
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchOutlinedIcon fontSize="small" color="action" />
-										</InputAdornment>
-									),
-								},
-							}}
+							onValueChange={setSearch}
 							sx={{ flex: 1, minWidth: 220 }}
 						/>
 

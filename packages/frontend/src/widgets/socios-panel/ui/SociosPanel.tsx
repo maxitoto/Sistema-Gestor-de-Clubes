@@ -1,14 +1,12 @@
 import AddIcon from '@mui/icons-material/Add';
 import FilterListOutlinedIcon from '@mui/icons-material/FilterListOutlined';
 import PeopleOutlineOutlinedIcon from '@mui/icons-material/PeopleOutlineOutlined';
-import SearchIcon from '@mui/icons-material/Search';
 import {
 	Alert,
 	Box,
 	Button,
 	Chip,
 	Collapse,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Radio,
@@ -36,7 +34,14 @@ import { CreateSocioDialog } from '#features/create-socio';
 import { type ColumnaExportacion, ExportGridButton } from '#features/export-grid';
 import { InscribirSocioDialog } from '#features/inscribir-socio';
 import { useDebounce } from '#shared/lib/useDebounce';
-import { DataTable, type DataTableColumn, EmptyState, InfoTooltip, PageHeader } from '#shared/ui';
+import {
+	DataTable,
+	type DataTableColumn,
+	EmptyState,
+	InfoTooltip,
+	PageHeader,
+	SearchInput,
+} from '#shared/ui';
 
 const ESTADO_PILLS: readonly { value: 'activo' | 'inactivo' | 'todos'; label: string }[] = [
 	{ value: 'activo', label: 'Activos' },
@@ -373,24 +378,14 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 						spacing={1.5}
 						sx={{ alignItems: { md: 'center' }, justifyContent: 'space-between' }}
 					>
-						<TextField
+						<SearchInput
 							label="Buscar socio"
 							placeholder="Apellido, nombre, DNI o matrícula…"
-							size="small"
 							value={searchTerm}
-							onChange={(event) => {
+							onValueChange={(nextValue) => {
 								clearSelection();
 								setPage(1);
-								setSearchTerm(event.target.value);
-							}}
-							slotProps={{
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon fontSize="small" color="action" />
-										</InputAdornment>
-									),
-								},
+								setSearchTerm(nextValue);
 							}}
 							sx={{ flex: 1, minWidth: 230 }}
 						/>

@@ -1,12 +1,10 @@
 import FilterListOutlinedIcon from '@mui/icons-material/FilterListOutlined';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
 	Alert,
 	Box,
 	Button,
 	Chip,
 	Collapse,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Stack,
@@ -38,6 +36,7 @@ import {
 	EmptyState,
 	InfoTooltip,
 	KpiCard,
+	SearchInput,
 } from '#shared/ui';
 
 const TIPO_PILLS = [
@@ -359,24 +358,14 @@ function CajaContent({
 				spacing={1.5}
 				sx={{ alignItems: { md: 'center' }, justifyContent: 'space-between' }}
 			>
-				<TextField
-					size="small"
+				<SearchInput
 					label="Buscar concepto o referencia"
 					placeholder="Ej. cuota, electricidad, transferencia…"
 					value={search}
-					onChange={(e) => setSearch(e.target.value)}
+					onValueChange={setSearch}
 					disabled={!initialized}
 					sx={{ flex: 1, minWidth: 220 }}
-					slotProps={{
-						htmlInput: { maxLength: 255 },
-						input: {
-							startAdornment: (
-								<InputAdornment position="start">
-									<SearchOutlinedIcon fontSize="small" color="action" />
-								</InputAdornment>
-							),
-						},
-					}}
+					slotProps={{ htmlInput: { maxLength: 255 } }}
 				/>
 
 				<Stack

@@ -1,7 +1,6 @@
 import AddCardOutlinedIcon from '@mui/icons-material/AddCardOutlined';
 import FilterListOutlinedIcon from '@mui/icons-material/FilterListOutlined';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
 	Alert,
 	Box,
@@ -9,7 +8,6 @@ import {
 	Chip,
 	CircularProgress,
 	Collapse,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Stack,
@@ -48,7 +46,14 @@ import {
 	monedaCobranza,
 	periodoCobranza,
 } from '#shared/types/cobranza';
-import { DateRangePresets, EmptyState, InfoTooltip, KpiCard, PageHeader } from '#shared/ui';
+import {
+	DateRangePresets,
+	EmptyState,
+	InfoTooltip,
+	KpiCard,
+	PageHeader,
+	SearchInput,
+} from '#shared/ui';
 import { PagoDetalleDialog } from './PagoDetalleDialog';
 
 const MESES = [
@@ -523,22 +528,12 @@ function PagosPanel({
 						spacing={1.5}
 						sx={{ alignItems: { sm: 'center' } }}
 					>
-						<TextField
-							size="small"
+						<SearchInput
 							label="Buscar socio"
 							placeholder="Apellido, nombre, DNI o n.º de socio…"
 							value={search}
-							slotProps={{
-								htmlInput: { maxLength: 100 },
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchOutlinedIcon fontSize="small" color="action" />
-										</InputAdornment>
-									),
-								},
-							}}
-							onChange={(e) => setSearch(e.target.value)}
+							onValueChange={setSearch}
+							slotProps={{ htmlInput: { maxLength: 100 } }}
 							sx={{ flex: 1, minWidth: 230 }}
 						/>
 						<Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>

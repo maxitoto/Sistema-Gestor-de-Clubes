@@ -20,14 +20,20 @@ import {
 } from '#pages';
 import { AuthLayout, MainLayout } from '#widgets/layout';
 import { RequireAuth } from './RequireAuth';
+import { RequireGuest } from './RequireGuest';
 import { RequireRole } from './RequireRole';
 
 export const routerConfig = createBrowserRouter([
 	{
 		element: <AuthLayout />,
 		children: [
-			{ path: '/login', element: <LoginPage /> },
-			{ path: '/recuperar-contrasena', element: <RecoverPasswordPage /> },
+			{
+				element: <RequireGuest />,
+				children: [
+					{ path: '/login', element: <LoginPage /> },
+					{ path: '/recuperar-contrasena', element: <RecoverPasswordPage /> },
+				],
+			},
 			{ path: '/establecer-contrasena', element: <SetPasswordPage /> },
 			{ path: '/desuscribir', element: <DesuscribirPage /> },
 		],

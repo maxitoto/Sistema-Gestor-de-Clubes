@@ -2,7 +2,6 @@ import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
 	Alert,
 	Box,
@@ -13,7 +12,6 @@ import {
 	DialogActions,
 	DialogContent,
 	DialogTitle,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Stack,
@@ -43,7 +41,14 @@ import { useAuth } from '#entities/session';
 import { FiscalComprobantePanel } from '#features/comprobante-fiscal';
 import { AccionFiscalDialog } from '#features/regularizar-comprobante';
 import { fechaCobranza, monedaCobranza } from '#shared/types/cobranza';
-import { DateRangePresets, EmptyState, InfoTooltip, KpiCard, PageHeader } from '#shared/ui';
+import {
+	DateRangePresets,
+	EmptyState,
+	InfoTooltip,
+	KpiCard,
+	PageHeader,
+	SearchInput,
+} from '#shared/ui';
 
 function chipEstadoFiscal(state: FilaMonitoreo['estadoFiscal']): {
 	label: string;
@@ -243,22 +248,12 @@ function MonitoreoPanel() {
 			<Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
 				<Stack spacing={2.25}>
 					<Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-						<TextField
-							size="small"
+						<SearchInput
 							label="Buscar socio"
 							placeholder="Apellido, nombre o DNI…"
 							value={search}
-							onChange={(e) => setSearch(e.target.value)}
-							slotProps={{
-								htmlInput: { maxLength: 100 },
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchOutlinedIcon fontSize="small" color="action" />
-										</InputAdornment>
-									),
-								},
-							}}
+							onValueChange={setSearch}
+							slotProps={{ htmlInput: { maxLength: 100 } }}
 							sx={{ flex: 1, minWidth: 200 }}
 						/>
 						<TextField
