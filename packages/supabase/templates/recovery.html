@@ -1,14 +1,24 @@
 <!doctype html>
 <html lang="es">
-    <head>
-        <meta charset="utf-8">
-    </head>
-    <body>
-        <h1>Establecé tu contraseña</h1>
-        <p>Recibiste un enlace para configurar o restablecer la contraseña de tu cuenta en el sistema del club. Este enlace se usa una sola vez y vence a los 15 minutos.</p>
-        <p>
-            <a href="{{ .SiteURL }}/establecer-contrasena#token_hash={{ .TokenHash }}&amp;type=recovery">Establecer contraseña</a>
-        </p>
-        <p>Si no esperabas este correo, podés ignorarlo.</p>
-    </body>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body style="margin: 0; font-family: Inter, Arial, sans-serif; background-color: #f8fafc; padding: 24px; color: #0f172a;">
+    <div style="max-width: 480px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 32px;">
+      <h1 style="margin: 0 0 12px; font-size: 20px; line-height: 1.3; color: #1d4ed8;">
+        Establecé tu contraseña
+      </h1>
+      <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55;">
+        Recibiste un enlace para configurar o restablecer la contraseña de tu cuenta en el sistema del club. Este enlace se usa una sola vez y vence a los 15 minutos.
+      </p>
+      <p style="margin: 24px 0;">
+        <a href="{{ .SiteURL }}/establecer-contrasena#token_hash={{ .TokenHash }}&amp;type=recovery" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 12px 20px; border-radius: 7px;">
+          Establecer contraseña
+        </a>
+      </p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #64748b;">
+        Si no esperabas este correo, podés ignorarlo.
+      </p>
+    </div>
+  </body>
 </html>
