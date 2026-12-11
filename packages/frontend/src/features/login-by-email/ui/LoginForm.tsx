@@ -1,14 +1,10 @@
 import SportsSoccerIcon from '@mui/icons-material/SportsSoccer';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import {
 	Alert,
 	Avatar,
 	Button,
 	CircularProgress,
 	Divider,
-	IconButton,
-	InputAdornment,
 	Paper,
 	Stack,
 	TextField,
@@ -17,12 +13,12 @@ import {
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '#entities/session';
+import { PasswordInput } from '#shared/ui';
 
 export function LoginForm() {
 	const { login } = useAuth();
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
-	const [showPassword, setShowPassword] = useState(false);
 	const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
@@ -66,11 +62,22 @@ export function LoginForm() {
 			<Stack spacing={1.25} sx={{ mb: 3, alignItems: 'center' }}>
 				<Avatar
 					variant="rounded"
-					sx={{ width: 48, height: 48, bgcolor: 'primary.main', color: 'primary.contrastText' }}
+					sx={{
+						width: 52,
+						height: 52,
+						bgcolor: 'primary.main',
+						color: 'primary.contrastText',
+						borderRadius: 2,
+					}}
 				>
 					<SportsSoccerIcon />
 				</Avatar>
-				<Typography variant="h5" component="h1" align="center">
+				<Typography
+					variant="h5"
+					component="h1"
+					align="center"
+					sx={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.02em' }}
+				>
 					Sistema de Gestión de Clubes
 				</Typography>
 				<Typography variant="body2" color="text.secondary" align="center">
@@ -101,10 +108,9 @@ export function LoginForm() {
 					required
 					disabled={loading}
 				/>
-				<TextField
+				<PasswordInput
 					fullWidth
 					label="Contraseña"
-					type={showPassword ? 'text' : 'password'}
 					autoComplete="current-password"
 					value={password}
 					error={Boolean(fieldErrors.password)}
@@ -117,22 +123,6 @@ export function LoginForm() {
 					}}
 					required
 					disabled={loading}
-					slotProps={{
-						input: {
-							endAdornment: (
-								<InputAdornment position="end">
-									<IconButton
-										aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-										onClick={() => setShowPassword((value) => !value)}
-										disabled={loading}
-										edge="end"
-									>
-										{showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
-									</IconButton>
-								</InputAdornment>
-							),
-						},
-					}}
 				/>
 				<Button
 					type="submit"

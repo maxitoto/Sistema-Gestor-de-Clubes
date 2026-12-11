@@ -1,4 +1,4 @@
-import { Constants } from './';
+import { Constants } from './model';
 
 // 1. Apuntamos al objeto Constants generado por Supabase
 type SupabaseEnums = typeof Constants.public.Enums;

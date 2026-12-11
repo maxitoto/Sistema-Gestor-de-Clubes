@@ -6,6 +6,17 @@ module.exports = {
 
 	forbidden: [
 		// ==========================================
+		// FSD — CAPAS DEPRECADAS
+		// ==========================================
+		{
+			name: 'no-processes-layer',
+			comment: 'La capa processes/ está deprecada en FSD.',
+			severity: 'error',
+			from: {},
+			to: { path: '^src/processes(/|$)' },
+		},
+
+		// ==========================================
 		// FSD — JERARQUÍA VERTICAL (sin cambios, correctas)
 		// ==========================================
 		{
@@ -52,6 +63,13 @@ module.exports = {
 		// ==========================================
 		// FSD — AISLAMIENTO ENTRE SLICES (con backreference)
 		// ==========================================
+		{
+			name: 'slices-de-pages-no-se-importan-entre-si',
+			comment: 'Dos slices distintas dentro de pages/ no pueden importarse entre sí.',
+			severity: 'error',
+			from: { path: '^src/pages/([^/]+)/' },
+			to: { path: '^src/pages/(?!$1/)([^/]+)/' },
+		},
 		{
 			name: 'slices-de-features-no-se-importan-entre-si',
 			comment:
@@ -125,6 +143,17 @@ module.exports = {
 				path: '^src/entities/.+',
 				pathNot: 'index\\.(ts|tsx|js|jsx)$',
 			},
+		},
+
+		// ==========================================
+		// HIGIENE GENERAL
+		// ==========================================
+		{
+			name: 'no-circular',
+			comment: 'No se permiten dependencias circulares.',
+			severity: 'error',
+			from: {},
+			to: { circular: true },
 		},
 	],
 };

@@ -10,6 +10,7 @@ export function ComunicacionesTabs() {
 				value={value}
 				variant="scrollable"
 				scrollButtons="auto"
+				allowScrollButtonsMobile
 				aria-label="Secciones de comunicaciones"
 			>
 				<Tab component={Link} to="/comunicaciones" label="Historial de envíos" />

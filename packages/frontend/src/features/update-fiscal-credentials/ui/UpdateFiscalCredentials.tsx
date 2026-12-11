@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { getEstadoFiscal, guardarCredencialesFiscales } from '#entities/club';
 import { useAuth } from '#entities/session';
 import { formatIsoDateArg } from '#shared/lib/datePresets';
+import { StepBadge } from '#shared/ui';
 
 export function UpdateFiscalCredentials() {
 	const { cacheScope } = useAuth();
@@ -149,7 +150,7 @@ function FiscalEditor() {
 					sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}
 				>
 					<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-						<Chip size="small" color="primary" label="Paso 1" />
+						<StepBadge step={1} />
 						<Typography variant="h6" component="h2">
 							Certificados ARCA (Homologación)
 						</Typography>

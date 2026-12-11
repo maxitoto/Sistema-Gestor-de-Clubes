@@ -1,12 +1,11 @@
 import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 import PersonAddAltOutlinedIcon from '@mui/icons-material/PersonAddAltOutlined';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
 	Alert,
+	Box,
 	Button,
 	Chip,
 	CircularProgress,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Stack,
@@ -18,6 +17,8 @@ import {
 	TablePagination,
 	TableRow,
 	TextField,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -30,7 +31,7 @@ import {
 	type Usuario,
 } from '#entities/usuario';
 import { UsuarioActionDialog, UsuarioDialog, UsuarioEstadoDialog } from '#features/manage-usuario';
-import { EmptyState, PageHeader } from '#shared/ui';
+import { EmptyState, PageHeader, SearchInput } from '#shared/ui';
 
 const ESTADO_PILLS = [
 	{ value: 'todos', label: 'Todos' },
@@ -156,21 +157,11 @@ function UsuariosPanel({
 						spacing={1.5}
 						sx={{ alignItems: { md: 'center' }, justifyContent: 'space-between' }}
 					>
-						<TextField
-							size="small"
+						<SearchInput
 							label="Buscar usuario"
 							placeholder="Nombre, apellido o correo…"
 							value={search}
-							onChange={(e) => setSearch(e.target.value)}
-							slotProps={{
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchOutlinedIcon fontSize="small" color="action" />
-										</InputAdornment>
-									),
-								},
-							}}
+							onValueChange={setSearch}
 							sx={{ flex: 1, minWidth: 220 }}
 						/>
 
@@ -196,23 +187,24 @@ function UsuariosPanel({
 							useFlexGap
 							sx={{ flexWrap: 'wrap', alignItems: 'center' }}
 						>
-							{ESTADO_PILLS.map((pill) => {
-								const active = estado === pill.value;
-								return (
-									<Chip
-										key={pill.value}
-										size="small"
-										label={pill.label}
-										clickable
-										color={active ? 'primary' : 'default'}
-										variant={active ? 'filled' : 'outlined'}
-										onClick={() => {
-											setEstado(pill.value);
-											setPage(0);
-										}}
-									/>
-								);
-							})}
+							<ToggleButtonGroup
+								exclusive
+								size="small"
+								value={estado}
+								aria-label="Filtrar usuarios por estado"
+								onChange={(_, next: (typeof ESTADO_PILLS)[number]['value'] | null) => {
+									if (next !== null) {
+										setEstado(next);
+										setPage(0);
+									}
+								}}
+							>
+								{ESTADO_PILLS.map((pill) => (
+									<ToggleButton key={pill.value} value={pill.value}>
+										{pill.label}
+									</ToggleButton>
+								))}
+							</ToggleButtonGroup>
 							{hasAnyFilter && (
 								<Button size="small" color="inherit" onClick={clearFilters}>
 									Limpiar filtros
@@ -234,137 +226,141 @@ function UsuariosPanel({
 						</Alert>
 					) : (
 						<>
-							<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
-								<Table aria-label="Usuarios del sistema" size="small">
-									<TableHead>
-										<TableRow>
-											<TableCell>Usuario</TableCell>
-											<TableCell>Rol</TableCell>
-											<TableCell>Estado</TableCell>
-											<TableCell align="right">Acciones</TableCell>
-										</TableRow>
-									</TableHead>
-									<TableBody>
-										{list.isPending ? (
+							<Box>
+								<TableContainer>
+									<Table aria-label="Usuarios del sistema" size="small">
+										<TableHead>
 											<TableRow>
-												<TableCell colSpan={4} sx={{ py: 5 }}>
-													<Stack
-														direction="row"
-														spacing={1.5}
-														sx={{ justifyContent: 'center', alignItems: 'center' }}
-													>
-														<CircularProgress size={20} />
-														<Typography variant="body2" color="text.secondary">
-															Cargando usuarios…
-														</Typography>
-													</Stack>
-												</TableCell>
+												<TableCell>Usuario</TableCell>
+												<TableCell>Rol</TableCell>
+												<TableCell>Estado</TableCell>
+												<TableCell align="right">Acciones</TableCell>
 											</TableRow>
-										) : !list.data?.rows.length ? (
-											<TableRow>
-												<TableCell colSpan={4} sx={{ borderBottom: 0 }}>
-													<EmptyState
-														icon={<ManageAccountsOutlinedIcon />}
-														title="No encontramos usuarios para estos filtros"
-														description="Probá ajustando el rol, el estado o el texto de búsqueda."
-														action={
-															hasAnyFilter ? (
-																<Button variant="outlined" size="small" onClick={clearFilters}>
-																	Limpiar filtros
-																</Button>
-															) : null
-														}
-													/>
-												</TableCell>
-											</TableRow>
-										) : (
-											list.data.rows.map((u) => (
-												<TableRow key={u.id} sx={{ opacity: u.estado === 'activo' ? 1 : 0.68 }}>
-													<TableCell>
-														<Typography variant="body2" sx={{ fontWeight: 600 }}>
-															{u.apellido}, {u.nombre}
-														</Typography>
-														<Typography variant="caption" color="text.secondary">
-															{u.email}
-														</Typography>
-													</TableCell>
-													<TableCell>
-														<Chip
-															size="small"
-															color={u.rol === 'admin' ? 'info' : 'default'}
-															label={u.rol === 'admin' ? 'Administrador' : 'Responsable'}
-														/>
-													</TableCell>
-													<TableCell>
-														<Chip
-															size="small"
-															color={u.estado === 'activo' ? 'success' : 'default'}
-															label={u.estado === 'activo' ? 'Activo' : 'Inactivo'}
-														/>
-													</TableCell>
-													<TableCell align="right">
-														{u.id === actorId ? (
-															<Chip size="small" variant="outlined" label="Tu cuenta" />
-														) : (
-															<Stack
-																direction="row"
-																spacing={0.5}
-																useFlexGap
-																sx={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}
-															>
-																<Button
-																	size="small"
-																	variant="outlined"
-																	onClick={() => setStatusUser(u)}
+										</TableHead>
+										<TableBody>
+											{!list.isPending &&
+												list.data?.rows.map((u) => (
+													<TableRow key={u.id} sx={{ opacity: u.estado === 'activo' ? 1 : 0.68 }}>
+														<TableCell>
+															<Typography variant="body2" sx={{ fontWeight: 600 }}>
+																{u.apellido}, {u.nombre}
+															</Typography>
+															<Typography variant="caption" color="text.secondary">
+																{u.email}
+															</Typography>
+														</TableCell>
+														<TableCell>
+															<Chip
+																size="small"
+																color={u.rol === 'admin' ? 'info' : 'default'}
+																label={u.rol === 'admin' ? 'Administrador' : 'Responsable'}
+															/>
+														</TableCell>
+														<TableCell>
+															<Chip
+																size="small"
+																color={u.estado === 'activo' ? 'success' : 'default'}
+																label={u.estado === 'activo' ? 'Activo' : 'Inactivo'}
+															/>
+														</TableCell>
+														<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+															{u.id === actorId ? (
+																<Chip size="small" variant="outlined" label="Tu cuenta" />
+															) : (
+																<Stack
+																	direction="row"
+																	spacing={0.5}
+																	sx={{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}
 																>
-																	Enlaces y estado
-																</Button>
-																<Button size="small" onClick={() => setEdit({ usuario: u })}>
-																	Editar
-																</Button>
-																{u.estado === 'activo' && u.rol === 'responsable' && (
 																	<Button
 																		size="small"
-																		onClick={() => setAction({ usuario: u, accion: 'restablecer' })}
+																		variant="outlined"
+																		onClick={() => setStatusUser(u)}
 																	>
-																		Restablecer clave
+																		Enlaces y estado
 																	</Button>
-																)}
-																<Button
-																	size="small"
-																	color={u.estado === 'activo' ? 'error' : 'success'}
-																	onClick={() =>
-																		setAction({
-																			usuario: u,
-																			accion: u.estado === 'activo' ? 'desactivar' : 'reactivar',
-																		})
-																	}
-																>
-																	{u.estado === 'activo' ? 'Desactivar' : 'Reactivar'}
-																</Button>
-															</Stack>
-														)}
-													</TableCell>
-												</TableRow>
-											))
-										)}
-									</TableBody>
-								</Table>
-							</TableContainer>
-							<TablePagination
-								component="div"
-								count={list.data?.total ?? 0}
-								page={Math.min(page, Math.max(0, Math.ceil((list.data?.total ?? 0) / size) - 1))}
-								rowsPerPage={size}
-								rowsPerPageOptions={[20, 50, 100]}
-								onPageChange={(_, p) => setPage(p)}
-								onRowsPerPageChange={(e) => {
-									setSize(Number(e.target.value));
-									setPage(0);
-								}}
-								labelRowsPerPage="Filas por página"
-								labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-							/>
+																	<Button size="small" onClick={() => setEdit({ usuario: u })}>
+																		Editar
+																	</Button>
+																	{u.estado === 'activo' && u.rol === 'responsable' && (
+																		<Button
+																			size="small"
+																			onClick={() =>
+																				setAction({ usuario: u, accion: 'restablecer' })
+																			}
+																		>
+																			Restablecer clave
+																		</Button>
+																	)}
+																	<Button
+																		size="small"
+																		color={u.estado === 'activo' ? 'error' : 'success'}
+																		onClick={() =>
+																			setAction({
+																				usuario: u,
+																				accion: u.estado === 'activo' ? 'desactivar' : 'reactivar',
+																			})
+																		}
+																	>
+																		{u.estado === 'activo' ? 'Desactivar' : 'Reactivar'}
+																	</Button>
+																</Stack>
+															)}
+														</TableCell>
+													</TableRow>
+												))}
+										</TableBody>
+									</Table>
+								</TableContainer>
+								{list.isPending ? (
+									<Box sx={{ py: 5, borderTop: 1, borderColor: 'divider' }}>
+										<Stack
+											direction="row"
+											spacing={1.5}
+											role="status"
+											sx={{ justifyContent: 'center', alignItems: 'center' }}
+										>
+											<CircularProgress size={20} />
+											<Typography variant="body2" color="text.secondary">
+												Cargando usuarios…
+											</Typography>
+										</Stack>
+									</Box>
+								) : (
+									!list.data?.rows.length && (
+										<Box sx={{ borderTop: 1, borderColor: 'divider' }}>
+											<EmptyState
+												icon={<ManageAccountsOutlinedIcon />}
+												title="No encontramos usuarios para estos filtros"
+												description="Probá ajustando el rol, el estado o el texto de búsqueda."
+												action={
+													hasAnyFilter ? (
+														<Button variant="outlined" size="small" onClick={clearFilters}>
+															Limpiar filtros
+														</Button>
+													) : null
+												}
+											/>
+										</Box>
+									)
+								)}
+							</Box>
+							{!list.isPending && (list.data?.total ?? 0) > 0 && (
+								<TablePagination
+									component="div"
+									count={list.data?.total ?? 0}
+									page={Math.min(page, Math.max(0, Math.ceil((list.data?.total ?? 0) / size) - 1))}
+									rowsPerPage={size}
+									rowsPerPageOptions={[20, 50, 100]}
+									onPageChange={(_, p) => setPage(p)}
+									onRowsPerPageChange={(e) => {
+										setSize(Number(e.target.value));
+										setPage(0);
+									}}
+									labelRowsPerPage="Filas por página"
+									labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
+								/>
+							)}
 						</>
 					)}
 				</Stack>

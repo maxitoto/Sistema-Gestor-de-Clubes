@@ -1,5 +1,15 @@
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
-import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
+import {
+	Alert,
+	Box,
+	Button,
+	Chip,
+	Paper,
+	Stack,
+	ToggleButton,
+	ToggleButtonGroup,
+	Typography,
+} from '@mui/material';
 import { useState } from 'react';
 import { type CategoriaGasto, useCategoriasGasto } from '#entities/categoria-gasto';
 import { useAuth } from '#entities/session';
@@ -117,22 +127,25 @@ function Panel() {
 					</Button>
 				</Stack>
 
-				<Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
-					{ESTADO_PILLS.map((pill) => {
-						const active = estado === pill.value;
-						return (
-							<Chip
-								key={pill.value}
-								size="small"
-								label={pill.label}
-								clickable
-								color={active ? 'primary' : 'default'}
-								variant={active ? 'filled' : 'outlined'}
-								onClick={() => setEstado(pill.value)}
-							/>
-						);
-					})}
-				</Stack>
+				<Box>
+					<ToggleButtonGroup
+						exclusive
+						size="small"
+						value={estado}
+						aria-label="Filtrar categorías por estado"
+						onChange={(_, next: (typeof ESTADO_PILLS)[number]['value'] | null) => {
+							if (next !== null) {
+								setEstado(next);
+							}
+						}}
+					>
+						{ESTADO_PILLS.map((pill) => (
+							<ToggleButton key={pill.value} value={pill.value}>
+								{pill.label}
+							</ToggleButton>
+						))}
+					</ToggleButtonGroup>
+				</Box>
 
 				{query.isError ? (
 					<Alert
@@ -172,7 +185,7 @@ function Panel() {
 										</Button>
 									) : (
 										<Button
-											variant="contained"
+											variant="outlined"
 											size="small"
 											startIcon={<AddOutlinedIcon />}
 											onClick={() => setEdit({ categoria: null })}

@@ -157,7 +157,7 @@ export function TemplateForm({
 					</Stack>
 					<Paper variant="outlined" sx={{ p: 2, bgcolor: 'action.hover' }}>
 						<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
-							VISTA PREVIA DE EJEMPLO
+							Vista previa de ejemplo
 						</Typography>
 						<Typography
 							variant="subtitle2"

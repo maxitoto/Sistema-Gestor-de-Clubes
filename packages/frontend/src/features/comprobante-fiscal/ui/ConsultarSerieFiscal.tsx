@@ -1,7 +1,6 @@
 import {
 	Alert,
 	Button,
-	Chip,
 	CircularProgress,
 	Divider,
 	MenuItem,
@@ -12,6 +11,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { consultarSerieFiscal, type ResultadoConsultaSerieFiscal } from '#entities/comprobante';
 import { useAuth } from '#entities/session';
+import { StepBadge } from '#shared/ui';
 
 const tipos = [
 	{ codigo: 1, nombre: 'Factura A' },
@@ -109,7 +109,7 @@ function ConsultaSerie() {
 		<Stack spacing={1.75} sx={{ pt: 1 }}>
 			<Divider />
 			<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-				<Chip size="small" color="primary" label="Paso 3" />
+				<StepBadge step={3} />
 				<Typography component="h3" variant="subtitle1" sx={{ fontWeight: 700 }}>
 					Consulta de serie (sin emisión)
 				</Typography>
@@ -146,7 +146,7 @@ function ConsultaSerie() {
 				startIcon={busy ? <CircularProgress size={14} color="inherit" /> : undefined}
 				disabled={busy || !tipo}
 				onClick={() => void run()}
-				sx={{ alignSelf: 'flex-start' }}
+				sx={{ alignSelf: 'flex-end' }}
 			>
 				{busy ? 'Consultando ARCA…' : 'Consultar último comprobante'}
 			</Button>

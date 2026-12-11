@@ -173,14 +173,16 @@ function SocioView({ socioId }: { socioId: string }) {
 					</Button>
 				}
 				title={`${socio.apellido}, ${socio.nombre}`}
+				badge={
+					<Chip
+						size="small"
+						label={socio.estado === 'activo' ? 'Activo' : 'Inactivo'}
+						color={socio.estado === 'activo' ? 'success' : 'default'}
+					/>
+				}
 				subtitle={`Socio #${socio.numero_socio} · DNI ${socio.dni}`}
 				actions={
 					<>
-						<Chip
-							size="small"
-							label={socio.estado === 'activo' ? 'Activo' : 'Inactivo'}
-							color={socio.estado === 'activo' ? 'success' : 'default'}
-						/>
 						<Button
 							variant="outlined"
 							size="small"
@@ -523,7 +525,7 @@ function HistorialTable({
 		);
 	}
 	return (
-		<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
+		<TableContainer>
 			<Table
 				size="small"
 				aria-label={active ? 'Inscripciones activas' : 'Historial de inscripciones'}

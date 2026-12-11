@@ -1,19 +1,19 @@
 import AddIcon from '@mui/icons-material/Add';
 import FilterListOutlinedIcon from '@mui/icons-material/FilterListOutlined';
 import PeopleOutlineOutlinedIcon from '@mui/icons-material/PeopleOutlineOutlined';
-import SearchIcon from '@mui/icons-material/Search';
 import {
 	Alert,
 	Box,
 	Button,
 	Chip,
 	Collapse,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Radio,
 	Stack,
 	TextField,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -34,7 +34,14 @@ import { CreateSocioDialog } from '#features/create-socio';
 import { type ColumnaExportacion, ExportGridButton } from '#features/export-grid';
 import { InscribirSocioDialog } from '#features/inscribir-socio';
 import { useDebounce } from '#shared/lib/useDebounce';
-import { DataTable, type DataTableColumn, EmptyState, InfoTooltip, PageHeader } from '#shared/ui';
+import {
+	DataTable,
+	type DataTableColumn,
+	EmptyState,
+	InfoTooltip,
+	PageHeader,
+	SearchInput,
+} from '#shared/ui';
 
 const ESTADO_PILLS: readonly { value: 'activo' | 'inactivo' | 'todos'; label: string }[] = [
 	{ value: 'activo', label: 'Activos' },
@@ -371,24 +378,14 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 						spacing={1.5}
 						sx={{ alignItems: { md: 'center' }, justifyContent: 'space-between' }}
 					>
-						<TextField
+						<SearchInput
 							label="Buscar socio"
 							placeholder="Apellido, nombre, DNI o matrícula…"
-							size="small"
 							value={searchTerm}
-							onChange={(event) => {
+							onValueChange={(nextValue) => {
 								clearSelection();
 								setPage(1);
-								setSearchTerm(event.target.value);
-							}}
-							slotProps={{
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon fontSize="small" color="action" />
-										</InputAdornment>
-									),
-								},
+								setSearchTerm(nextValue);
 							}}
 							sx={{ flex: 1, minWidth: 230 }}
 						/>
@@ -399,24 +396,25 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 							useFlexGap
 							sx={{ flexWrap: 'wrap', alignItems: 'center' }}
 						>
-							{ESTADO_PILLS.map((pill) => {
-								const active = estado === pill.value;
-								return (
-									<Chip
-										key={pill.value}
-										size="small"
-										label={pill.label}
-										clickable
-										color={active ? 'primary' : 'default'}
-										variant={active ? 'filled' : 'outlined'}
-										onClick={() => {
-											clearSelection();
-											setPage(1);
-											setEstado(pill.value);
-										}}
-									/>
-								);
-							})}
+							<ToggleButtonGroup
+								exclusive
+								size="small"
+								value={estado}
+								aria-label="Filtrar socios por estado"
+								onChange={(_, next: (typeof ESTADO_PILLS)[number]['value'] | null) => {
+									if (next !== null) {
+										clearSelection();
+										setPage(1);
+										setEstado(next);
+									}
+								}}
+							>
+								{ESTADO_PILLS.map((pill) => (
+									<ToggleButton key={pill.value} value={pill.value}>
+										{pill.label}
+									</ToggleButton>
+								))}
+							</ToggleButtonGroup>
 
 							<Button
 								size="small"
@@ -711,7 +709,7 @@ function SociosList({ cacheScope, enabled, actions, renderSelectedSocio }: Socio
 											</Button>
 										) : (
 											<Button
-												variant="contained"
+												variant="outlined"
 												size="small"
 												startIcon={<AddIcon />}
 												onClick={() => setCreateOpen(true)}

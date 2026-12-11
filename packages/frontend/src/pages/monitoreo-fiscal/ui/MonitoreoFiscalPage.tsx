@@ -2,7 +2,6 @@ import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
 	Alert,
 	Box,
@@ -13,7 +12,6 @@ import {
 	DialogActions,
 	DialogContent,
 	DialogTitle,
-	InputAdornment,
 	MenuItem,
 	Paper,
 	Stack,
@@ -43,7 +41,14 @@ import { useAuth } from '#entities/session';
 import { FiscalComprobantePanel } from '#features/comprobante-fiscal';
 import { AccionFiscalDialog } from '#features/regularizar-comprobante';
 import { fechaCobranza, monedaCobranza } from '#shared/types/cobranza';
-import { DateRangePresets, EmptyState, InfoTooltip, KpiCard, PageHeader } from '#shared/ui';
+import {
+	DateRangePresets,
+	EmptyState,
+	InfoTooltip,
+	KpiCard,
+	PageHeader,
+	SearchInput,
+} from '#shared/ui';
 
 function chipEstadoFiscal(state: FilaMonitoreo['estadoFiscal']): {
 	label: string;
@@ -243,22 +248,12 @@ function MonitoreoPanel() {
 			<Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
 				<Stack spacing={2.25}>
 					<Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-						<TextField
-							size="small"
+						<SearchInput
 							label="Buscar socio"
 							placeholder="Apellido, nombre o DNI…"
 							value={search}
-							onChange={(e) => setSearch(e.target.value)}
-							slotProps={{
-								htmlInput: { maxLength: 100 },
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchOutlinedIcon fontSize="small" color="action" />
-										</InputAdornment>
-									),
-								},
-							}}
+							onValueChange={setSearch}
+							slotProps={{ htmlInput: { maxLength: 100 } }}
 							sx={{ flex: 1, minWidth: 200 }}
 						/>
 						<TextField
@@ -352,205 +347,213 @@ function MonitoreoPanel() {
 							</Alert>
 						) : (
 							<>
-								<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
-									<Table size="small" aria-label="Incidencias fiscales">
-										<TableHead>
-											<TableRow>
-												<TableCell>Socio</TableCell>
-												<TableCell>Documento</TableCell>
-												<TableCell>Fecha del cobro</TableCell>
-												<TableCell align="right">Importe</TableCell>
-												<TableCell align="right">Intentos</TableCell>
-												<TableCell>Plazo y próximo reintento</TableCell>
-												<TableCell>
-													<Stack direction="row" spacing={0.25} sx={{ alignItems: 'center' }}>
-														<span>Estado fiscal</span>
-														<InfoTooltip
-															label="Impacto de las acciones fiscales"
-															title="Las acciones fiscales solo resuelven el comprobante ante ARCA y no modifican el pago confirmado, la cuota ni el saldo de caja."
-														/>
-													</Stack>
-												</TableCell>
-												<TableCell align="right">Acciones</TableCell>
-											</TableRow>
-										</TableHead>
-										<TableBody>
-											{query.isPending ? (
+								<Box>
+									<TableContainer>
+										<Table
+											size="small"
+											aria-label="Incidencias fiscales"
+											sx={{ '& .MuiTableCell-root': { px: 1.25 } }}
+										>
+											<TableHead>
 												<TableRow>
-													<TableCell colSpan={8} sx={{ py: 5 }}>
-														<Stack
-															direction="row"
-															spacing={1.5}
-															sx={{ justifyContent: 'center', alignItems: 'center' }}
-														>
-															<CircularProgress size={20} />
-															<Typography variant="body2" color="text.secondary">
-																Cargando incidencias…
-															</Typography>
+													<TableCell sx={{ minWidth: 165 }}>Socio</TableCell>
+													<TableCell>Documento</TableCell>
+													<TableCell>Fecha del cobro</TableCell>
+													<TableCell align="right">Importe</TableCell>
+													<TableCell align="right">Intentos</TableCell>
+													<TableCell>Plazo y próximo reintento</TableCell>
+													<TableCell>
+														<Stack direction="row" spacing={0.25} sx={{ alignItems: 'center' }}>
+															<span>Estado fiscal</span>
+															<InfoTooltip
+																label="Impacto de las acciones fiscales"
+																title="Las acciones fiscales solo resuelven el comprobante ante ARCA y no modifican el pago confirmado, la cuota ni el saldo de caja."
+															/>
 														</Stack>
 													</TableCell>
+													<TableCell align="right">Acciones</TableCell>
 												</TableRow>
-											) : !query.data?.items.length ? (
-												<TableRow>
-													<TableCell colSpan={8} sx={{ borderBottom: 0 }}>
-														<EmptyState
-															tone={hasAnyFilter ? 'default' : 'success'}
-															icon={!hasAnyFilter ? <CheckCircleOutlinedIcon /> : undefined}
-															title={
-																hasAnyFilter
-																	? 'No encontramos incidencias con estos filtros'
-																	: 'Todo al día'
-															}
-															description={
-																hasAnyFilter
-																	? 'Probá ampliando el rango de fechas o limpiando el filtro de estado.'
-																	: 'No hay facturas ni notas de crédito con autorización o anulación pendientes ante ARCA.'
-															}
-															action={
-																hasAnyFilter ? (
-																	<Button variant="outlined" size="small" onClick={clearFilters}>
-																		Limpiar filtros
-																	</Button>
-																) : null
-															}
-														/>
-													</TableCell>
-												</TableRow>
-											) : (
-												query.data.items.map((row) => {
-													const chip = chipEstadoFiscal(row.estadoFiscal);
-													return (
-														<TableRow key={row.comprobanteId}>
-															<TableCell>
-																<Typography variant="body2" sx={{ fontWeight: 600 }}>
-																	{row.socio.apellido}, {row.socio.nombre}
-																</Typography>
-																<Typography
-																	variant="caption"
-																	color="text.secondary"
-																	sx={{ fontVariantNumeric: 'tabular-nums' }}
+											</TableHead>
+											<TableBody>
+												{!query.isPending &&
+													query.data?.items.map((row) => {
+														const chip = chipEstadoFiscal(row.estadoFiscal);
+														return (
+															<TableRow key={row.comprobanteId}>
+																<TableCell sx={{ minWidth: 165 }}>
+																	<Typography variant="body2" sx={{ fontWeight: 600 }}>
+																		{row.socio.apellido}, {row.socio.nombre}
+																	</Typography>
+																	<Typography
+																		variant="caption"
+																		color="text.secondary"
+																		sx={{ fontVariantNumeric: 'tabular-nums' }}
+																	>
+																		Socio #{row.socio.nroSocio} · DNI {row.socio.dni}
+																	</Typography>
+																</TableCell>
+																<TableCell>
+																	<Typography variant="body2" sx={{ fontWeight: 500 }}>
+																		{row.tipo === 'nota_credito'
+																			? 'Nota de Crédito C'
+																			: 'Factura C'}
+																	</Typography>
+																	{row.numero && (
+																		<Typography
+																			variant="caption"
+																			color="text.secondary"
+																			sx={{ display: 'block', fontVariantNumeric: 'tabular-nums' }}
+																		>
+																			N.º {row.numero}
+																		</Typography>
+																	)}
+																	{row.origenId && (
+																		<Typography
+																			variant="caption"
+																			color="text.secondary"
+																			sx={{ display: 'block' }}
+																		>
+																			Vinculada a factura original
+																		</Typography>
+																	)}
+																	{row.ncId && (
+																		<Typography
+																			variant="caption"
+																			color="text.secondary"
+																			sx={{ display: 'block' }}
+																		>
+																			Con Nota de Crédito asociada
+																		</Typography>
+																	)}
+																</TableCell>
+																<TableCell
+																	sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
 																>
-																	Socio #{row.socio.nroSocio} · DNI {row.socio.dni}
-																</Typography>
-															</TableCell>
-															<TableCell>
-																<Typography variant="body2" sx={{ fontWeight: 500 }}>
-																	{row.tipo === 'nota_credito' ? 'Nota de Crédito C' : 'Factura C'}
-																</Typography>
-																{row.numero && (
+																	{fechaCobranza(row.fechaCobro)}
+																</TableCell>
+																<TableCell
+																	align="right"
+																	sx={{
+																		whiteSpace: 'nowrap',
+																		fontWeight: 600,
+																		fontVariantNumeric: 'tabular-nums',
+																	}}
+																>
+																	{monedaCobranza(row.monto)}
+																</TableCell>
+																<TableCell
+																	align="right"
+																	sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+																>
+																	{row.intentos} / 6
+																</TableCell>
+																<TableCell sx={{ minWidth: 180 }}>
 																	<Typography
 																		variant="caption"
 																		color="text.secondary"
 																		sx={{ display: 'block', fontVariantNumeric: 'tabular-nums' }}
 																	>
-																		N.º {row.numero}
+																		{row.ventanaFin
+																			? `Plazo hasta: ${fechaCobranza(row.ventanaFin)}`
+																			: 'Sin plazo vigente'}
 																	</Typography>
-																)}
-																{row.origenId && (
 																	<Typography
 																		variant="caption"
 																		color="text.secondary"
-																		sx={{ display: 'block' }}
+																		sx={{ display: 'block', fontVariantNumeric: 'tabular-nums' }}
 																	>
-																		Vinculada a factura original
+																		{row.proximoReintento
+																			? `Próximo reintento: ${fechaCobranza(row.proximoReintento)}`
+																			: 'Sin reintento programado'}
 																	</Typography>
-																)}
-																{row.ncId && (
+																</TableCell>
+																<TableCell>
+																	<Chip size="small" color={chip.color} label={chip.label} />
 																	<Typography
 																		variant="caption"
 																		color="text.secondary"
-																		sx={{ display: 'block' }}
+																		sx={{ display: 'block', mt: 0.5 }}
 																	>
-																		Con Nota de Crédito asociada
+																		{row.pagoEstado === 'anulado'
+																			? 'Cobro anulado'
+																			: 'Cobro confirmado'}
 																	</Typography>
-																)}
-															</TableCell>
-															<TableCell
-																sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
-															>
-																{fechaCobranza(row.fechaCobro)}
-															</TableCell>
-															<TableCell
-																align="right"
-																sx={{
-																	whiteSpace: 'nowrap',
-																	fontWeight: 600,
-																	fontVariantNumeric: 'tabular-nums',
-																}}
-															>
-																{monedaCobranza(row.monto)}
-															</TableCell>
-															<TableCell
-																align="right"
-																sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
-															>
-																{row.intentos} / 6
-															</TableCell>
-															<TableCell sx={{ minWidth: 180 }}>
-																<Typography
-																	variant="caption"
-																	color="text.secondary"
-																	sx={{ display: 'block', fontVariantNumeric: 'tabular-nums' }}
-																>
-																	{row.ventanaFin
-																		? `Plazo hasta: ${fechaCobranza(row.ventanaFin)}`
-																		: 'Sin plazo vigente'}
-																</Typography>
-																<Typography
-																	variant="caption"
-																	color="text.secondary"
-																	sx={{ display: 'block', fontVariantNumeric: 'tabular-nums' }}
-																>
-																	{row.proximoReintento
-																		? `Próximo reintento: ${fechaCobranza(row.proximoReintento)}`
-																		: 'Sin reintento programado'}
-																</Typography>
-															</TableCell>
-															<TableCell>
-																<Chip size="small" color={chip.color} label={chip.label} />
-																<Typography
-																	variant="caption"
-																	color="text.secondary"
-																	sx={{ display: 'block', mt: 0.5 }}
-																>
-																	{row.pagoEstado === 'anulado'
-																		? 'Cobro anulado'
-																		: 'Cobro confirmado'}
-																</Typography>
-																{row.bloqueo && (
-																	<Typography
-																		variant="caption"
-																		color="error.main"
-																		sx={{ display: 'block', mt: 0.25 }}
-																	>
-																		{row.bloqueo}
-																	</Typography>
-																)}
-															</TableCell>
-															<TableCell align="right">{buttons(row)}</TableCell>
-														</TableRow>
-													);
-												})
-											)}
-										</TableBody>
-									</Table>
-								</TableContainer>
-								<TablePagination
-									component="div"
-									count={query.data?.total ?? 0}
-									page={Math.min(
-										criteria.page - 1,
-										Math.max(0, Math.ceil((query.data?.total ?? 0) / criteria.pageSize) - 1),
+																	{row.bloqueo && (
+																		<Typography
+																			variant="caption"
+																			sx={{ display: 'block', mt: 0.25, color: 'error.main' }}
+																		>
+																			{row.bloqueo}
+																		</Typography>
+																	)}
+																</TableCell>
+																<TableCell align="right">{buttons(row)}</TableCell>
+															</TableRow>
+														);
+													})}
+											</TableBody>
+										</Table>
+									</TableContainer>
+									{query.isPending ? (
+										<Box sx={{ py: 5, borderTop: 1, borderColor: 'divider' }}>
+											<Stack
+												direction="row"
+												spacing={1.5}
+												role="status"
+												sx={{ justifyContent: 'center', alignItems: 'center' }}
+											>
+												<CircularProgress size={20} />
+												<Typography variant="body2" color="text.secondary">
+													Cargando incidencias…
+												</Typography>
+											</Stack>
+										</Box>
+									) : (
+										!query.data?.items.length && (
+											<Box sx={{ borderTop: 1, borderColor: 'divider' }}>
+												<EmptyState
+													tone={hasAnyFilter ? 'default' : 'success'}
+													icon={!hasAnyFilter ? <CheckCircleOutlinedIcon /> : undefined}
+													title={
+														hasAnyFilter
+															? 'No encontramos incidencias con estos filtros'
+															: 'Todo al día'
+													}
+													description={
+														hasAnyFilter
+															? 'Probá ampliando el rango de fechas o limpiando el filtro de estado.'
+															: 'No hay facturas ni notas de crédito con autorización o anulación pendientes ante ARCA.'
+													}
+													action={
+														hasAnyFilter ? (
+															<Button variant="outlined" size="small" onClick={clearFilters}>
+																Limpiar filtros
+															</Button>
+														) : null
+													}
+												/>
+											</Box>
+										)
 									)}
-									rowsPerPage={criteria.pageSize}
-									rowsPerPageOptions={[20, 50, 100]}
-									onPageChange={(_, page) => setCriteria((c) => ({ ...c, page: page + 1 }))}
-									onRowsPerPageChange={(e) =>
-										change('pageSize', Number(e.target.value) as 20 | 50 | 100)
-									}
-									labelRowsPerPage="Filas por página"
-									labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-								/>
+								</Box>
+								{!query.isPending && (query.data?.total ?? 0) > 0 && (
+									<TablePagination
+										component="div"
+										count={query.data?.total ?? 0}
+										page={Math.min(
+											criteria.page - 1,
+											Math.max(0, Math.ceil((query.data?.total ?? 0) / criteria.pageSize) - 1),
+										)}
+										rowsPerPage={criteria.pageSize}
+										rowsPerPageOptions={[20, 50, 100]}
+										onPageChange={(_, page) => setCriteria((c) => ({ ...c, page: page + 1 }))}
+										onRowsPerPageChange={(e) =>
+											change('pageSize', Number(e.target.value) as 20 | 50 | 100)
+										}
+										labelRowsPerPage="Filas por página"
+										labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
+									/>
+								)}
 							</>
 						))}
 				</Stack>
@@ -564,21 +567,7 @@ function MonitoreoPanel() {
 					aria-labelledby="monitoreo-detalle-title"
 					onClose={() => setDetail(null)}
 				>
-					<DialogTitle id="monitoreo-detalle-title">
-						<Stack
-							direction="row"
-							spacing={1}
-							useFlexGap
-							sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-						>
-							<span>Detalle fiscal</span>
-							<Chip
-								size="small"
-								color={chipEstadoFiscal(detail.estadoFiscal).color}
-								label={chipEstadoFiscal(detail.estadoFiscal).label}
-							/>
-						</Stack>
-					</DialogTitle>
+					<DialogTitle id="monitoreo-detalle-title">Detalle fiscal</DialogTitle>
 					<DialogContent dividers>
 						<Stack spacing={2.25}>
 							<Paper variant="outlined" sx={{ p: 2, bgcolor: 'action.hover' }}>

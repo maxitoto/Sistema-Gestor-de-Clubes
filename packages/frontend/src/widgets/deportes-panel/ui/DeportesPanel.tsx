@@ -8,6 +8,7 @@ import {
 	ButtonBase,
 	Chip,
 	CircularProgress,
+	Divider,
 	Paper,
 	Stack,
 	Typography,
@@ -185,18 +186,31 @@ function Catalogo() {
 					alignItems: 'start',
 				}}
 			>
-				<Paper variant="outlined" sx={{ p: 2 }}>
+				<Paper variant="outlined" sx={{ overflow: 'hidden' }}>
 					<Stack
 						direction="row"
-						sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
+						sx={{
+							px: 2,
+							pt: 2,
+							pb: 1.5,
+							alignItems: 'center',
+							justifyContent: 'space-between',
+							gap: 1,
+						}}
 					>
 						<Typography component="h2" variant="subtitle1" sx={{ fontWeight: 700 }}>
 							Disciplinas
 							{!loading && !deportes.isError && deportes.data ? ` (${deportes.data.length})` : ''}
 						</Typography>
 					</Stack>
+					<Divider />
 					{loading && (
-						<Stack direction="row" spacing={1.5} role="status" sx={{ py: 3, alignItems: 'center' }}>
+						<Stack
+							direction="row"
+							spacing={1.5}
+							role="status"
+							sx={{ py: 3, px: 2, alignItems: 'center' }}
+						>
 							<CircularProgress size={20} aria-label="Cargando deportes" />
 							<Typography color="text.secondary" variant="body2">
 								Cargando deportes…
@@ -204,47 +218,50 @@ function Catalogo() {
 						</Stack>
 					)}
 					{!loading && deportes.isError && (
-						<Alert
-							severity="error"
-							action={
-								<Button size="small" color="inherit" onClick={() => void deportes.refetch()}>
-									Reintentar
-								</Button>
-							}
-						>
-							No pudimos cargar los deportes.
-						</Alert>
+						<Box sx={{ p: 2 }}>
+							<Alert
+								severity="error"
+								action={
+									<Button size="small" color="inherit" onClick={() => void deportes.refetch()}>
+										Reintentar
+									</Button>
+								}
+							>
+								No pudimos cargar los deportes.
+							</Alert>
+						</Box>
 					)}
 					{!loading &&
 						!deportes.isError &&
 						deportes.data &&
 						(deportes.data.length === 0 ? (
-							<EmptyState
-								icon={<SportsRoundedIcon />}
-								title="Todavía no hay deportes"
-								description="Creá la primera disciplina para cargar categorías y aranceles."
-								action={
-									<Button
-										variant="contained"
-										size="small"
-										startIcon={<AddRoundedIcon />}
-										onClick={() => setCreateDeporte(true)}
-									>
-										Nuevo deporte
-									</Button>
-								}
-							/>
+							<Box sx={{ p: 2 }}>
+								<EmptyState
+									icon={<SportsRoundedIcon />}
+									title="Todavía no hay deportes"
+									description="Creá la primera disciplina para cargar categorías y aranceles."
+									action={
+										<Button
+											variant="outlined"
+											size="small"
+											startIcon={<AddRoundedIcon />}
+											onClick={() => setCreateDeporte(true)}
+										>
+											Nuevo deporte
+										</Button>
+									}
+								/>
+							</Box>
 						) : (
-							<Stack
-								spacing={1}
-								component="ul"
-								aria-label="Deportes"
-								sx={{ m: 0, p: 0, listStyle: 'none' }}
-							>
-								{deportes.data.map((deporte) => {
+							<Box component="ul" aria-label="Deportes" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+								{deportes.data.map((deporte, idx) => {
 									const isSelected = selectedId === deporte.id;
 									return (
-										<Box component="li" key={deporte.id}>
+										<Box
+											component="li"
+											key={deporte.id}
+											sx={{ borderTop: idx > 0 ? 1 : 0, borderColor: 'divider' }}
+										>
 											<ButtonBase
 												aria-label={`Ver categorías de ${deporte.nombre}`}
 												aria-pressed={isSelected}
@@ -254,11 +271,11 @@ function Catalogo() {
 												}}
 												sx={{
 													width: '100%',
-													p: 1.5,
-													border: 1,
-													borderRadius: 1.5,
-													borderColor: isSelected ? 'primary.main' : 'divider',
-													bgcolor: isSelected ? 'action.selected' : 'background.paper',
+													px: 2,
+													py: 1.5,
+													borderLeft: 3,
+													borderLeftColor: isSelected ? 'primary.main' : 'transparent',
+													bgcolor: isSelected ? 'action.selected' : 'transparent',
 													color: isSelected ? 'primary.main' : 'text.primary',
 													textAlign: 'left',
 													justifyContent: 'space-between',
@@ -269,13 +286,23 @@ function Catalogo() {
 													'&.Mui-focusVisible': {
 														outline: '2px solid',
 														outlineColor: 'primary.main',
-														outlineOffset: 2,
+														outlineOffset: -2,
 													},
 												}}
 											>
 												<Box sx={{ minWidth: 0 }}>
 													<Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
-														<SportsRoundedIcon fontSize="small" />
+														<Box
+															component="span"
+															sx={{
+																width: 7,
+																height: 7,
+																borderRadius: '50%',
+																flexShrink: 0,
+																bgcolor:
+																	deporte.estado === 'activo' ? 'success.main' : 'text.disabled',
+															}}
+														/>
 														<Typography
 															variant="body2"
 															sx={{ overflowWrap: 'anywhere', fontWeight: 700 }}
@@ -287,25 +314,23 @@ function Catalogo() {
 														<Typography
 															variant="caption"
 															color="text.secondary"
-															sx={{ display: 'block', mt: 0.5, overflowWrap: 'anywhere' }}
+															sx={{
+																display: 'block',
+																mt: 0.35,
+																pl: 1.75,
+																overflowWrap: 'anywhere',
+															}}
 														>
 															{deporte.descripcion}
 														</Typography>
 													)}
-													<Box sx={{ mt: 1 }}>
-														<Chip
-															size="small"
-															label={deporte.estado === 'activo' ? 'Activo' : 'Inactivo'}
-															color={deporte.estado === 'activo' ? 'success' : 'default'}
-														/>
-													</Box>
 												</Box>
 												<ArrowForwardRoundedIcon sx={{ fontSize: 18, flexShrink: 0 }} />
 											</ButtonBase>
 										</Box>
 									);
 								})}
-							</Stack>
+							</Box>
 						))}
 				</Paper>
 
@@ -361,7 +386,7 @@ function Catalogo() {
 									</Stack>
 								</Box>
 								<Button
-									variant="contained"
+									variant="outlined"
 									size="small"
 									startIcon={<AddRoundedIcon />}
 									disabled={!enabled || selected.estado !== 'activo'}
@@ -407,7 +432,7 @@ function Catalogo() {
 											action={
 												selected.estado === 'activo' ? (
 													<Button
-														variant="contained"
+														variant="outlined"
 														size="small"
 														startIcon={<AddRoundedIcon />}
 														onClick={() => setCreateCategoria(true)}

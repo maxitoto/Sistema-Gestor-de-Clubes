@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { diagnosticarFiscal, type ResultadoDiagnosticoFiscal } from '#entities/comprobante';
 import { useAuth } from '#entities/session';
 import { formatIsoDateArg } from '#shared/lib/datePresets';
+import { StepBadge } from '#shared/ui';
 import { ConsultarSerieFiscal } from './ConsultarSerieFiscal';
 
 export function DiagnosticoFiscal() {
@@ -76,7 +77,7 @@ export function DiagnosticoFiscal() {
 		<Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
 			<Stack spacing={2}>
 				<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-					<Chip size="small" color="primary" label="Paso 2" />
+					<StepBadge step={2} />
 					<Typography component="h2" variant="h6">
 						Puntos de venta habilitados
 					</Typography>
@@ -93,7 +94,7 @@ export function DiagnosticoFiscal() {
 					startIcon={busy ? <CircularProgress size={14} color="inherit" /> : undefined}
 					disabled={busy}
 					onClick={() => void run()}
-					sx={{ alignSelf: 'flex-start' }}
+					sx={{ alignSelf: 'flex-end' }}
 				>
 					{busy ? 'Consultando ARCA…' : 'Consultar puntos de venta'}
 				</Button>
@@ -105,14 +106,14 @@ export function DiagnosticoFiscal() {
 						{result.ausenciaDatos === '602' ? (
 							<Alert severity="info">
 								ARCA no devolvió puntos de venta en este listado (código 602), algo habitual en el
-								ambiente de pruebas. Usá el <strong>Paso 3</strong> debajo para comprobar tu punto
-								de venta configurado.
+								ambiente de pruebas. Usá la <strong>Consulta de serie (3)</strong> debajo para
+								comprobar tu punto de venta configurado.
 							</Alert>
 						) : (
 							<Alert severity={result.puntoVentaDisponible ? 'success' : 'warning'}>
 								{result.puntoVentaDisponible
 									? `El punto de venta ${String(result.puntoVentaConfigurado).padStart(5, '0')} figura habilitado para CAE, sin bloqueos ni baja.`
-									: `El listado no confirma el punto de venta configurado (${String(result.puntoVentaConfigurado).padStart(5, '0')}). Comprobalo en el Paso 3 debajo.`}
+									: `El listado no confirma el punto de venta configurado (${String(result.puntoVentaConfigurado).padStart(5, '0')}). Comprobalo en la Consulta de serie (3) debajo.`}
 							</Alert>
 						)}
 
@@ -123,7 +124,7 @@ export function DiagnosticoFiscal() {
 								</Alert>
 							)
 						) : (
-							<TableContainer sx={{ border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
+							<TableContainer>
 								<Table size="small" aria-label="Puntos de venta de homologación">
 									<TableHead>
 										<TableRow>

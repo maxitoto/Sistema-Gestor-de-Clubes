@@ -1,4 +1,15 @@
-import { Alert, Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
+import MailOutlineIcon from '@mui/icons-material/EmailOutlined';
+import {
+	Alert,
+	Avatar,
+	Box,
+	Button,
+	CircularProgress,
+	Divider,
+	Paper,
+	Stack,
+	Typography,
+} from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { confirmarBajaCorreo, verificarEnlaceBaja } from '../api/desuscribir.api';
@@ -89,21 +100,33 @@ export function DesuscribirCard() {
 
 	return (
 		<Paper variant="outlined" sx={{ p: { xs: 3, sm: 4 }, width: '100%', boxSizing: 'border-box' }}>
-			<Stack spacing={2.5}>
-				<Typography variant="overline" color="text.secondary">
-					Comunicaciones del club
-				</Typography>
+			<Stack spacing={2.25}>
+				<Stack spacing={1.25} sx={{ alignItems: 'center' }}>
+					<Avatar
+						variant="rounded"
+						sx={{ width: 48, height: 48, bgcolor: 'primary.main', color: 'primary.contrastText' }}
+					>
+						<MailOutlineIcon />
+					</Avatar>
+					<Typography component="h1" variant="h5" align="center">
+						{estado === 'cargando' ? 'Verificando enlace' : (contenido?.titulo ?? 'Comunicaciones')}
+					</Typography>
+					<Typography variant="body2" color="text.secondary" align="center">
+						Preferencias de comunicaciones del club
+					</Typography>
+				</Stack>
+				<Divider />
 				{estado === 'cargando' ? (
-					<Box role="status" sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 2 }}>
+					<Box
+						role="status"
+						sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, py: 2 }}
+					>
 						<CircularProgress size={22} aria-label="Verificando enlace de baja" />
 						<Typography>Verificando el enlace…</Typography>
 					</Box>
 				) : (
 					contenido && (
 						<>
-							<Typography component="h1" variant="h5">
-								{contenido.titulo}
-							</Typography>
 							{estado === 'confirmar' ? (
 								<>
 									<Typography color="text.secondary">{contenido.descripcion}</Typography>

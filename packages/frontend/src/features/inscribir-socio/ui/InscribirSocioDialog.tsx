@@ -260,7 +260,7 @@ function InscribirSocioContent({ open, onClose, socio }: InscribirSocioDialogPro
 						)}
 						{(categorias.data ?? []).map((item) => (
 							<MenuItem key={item.id} value={item.id}>
-								{item.nombre} — arancel mensual {money.format(item.arancel_mensual)}
+								{item.nombre} · arancel mensual {money.format(item.arancel_mensual)}
 							</MenuItem>
 						))}
 					</TextField>
@@ -350,8 +350,11 @@ function InscribirSocioContent({ open, onClose, socio }: InscribirSocioDialogPro
 										</Stack>
 										<Typography
 											variant="h5"
-											color="primary.main"
-											sx={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}
+											sx={{
+												fontWeight: 800,
+												fontVariantNumeric: 'tabular-nums',
+												color: 'primary.main',
+											}}
 										>
 											{money.format(preview.detalle.monto_proporcional)}
 										</Typography>

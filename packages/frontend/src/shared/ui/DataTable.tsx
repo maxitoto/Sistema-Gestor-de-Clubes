@@ -90,15 +90,7 @@ export function DataTable<T, SortField extends string = string>({
 
 	return (
 		<>
-			<Box
-				sx={{
-					position: 'relative',
-					border: 1,
-					borderColor: 'divider',
-					borderRadius: 1.5,
-					overflow: 'hidden',
-				}}
-			>
+			<Box sx={{ position: 'relative' }}>
 				{showFetching && (
 					<LinearProgress
 						aria-label={`Actualizando ${ariaLabel.toLowerCase()}`}
@@ -136,29 +128,7 @@ export function DataTable<T, SortField extends string = string>({
 							</TableRow>
 						</TableHead>
 						<TableBody>
-							{loading ? (
-								<TableRow>
-									<TableCell colSpan={columns.length} sx={{ py: 5 }}>
-										<Stack
-											direction="row"
-											spacing={1.5}
-											role="status"
-											sx={{ justifyContent: 'center', alignItems: 'center' }}
-										>
-											<CircularProgress size={20} />
-											<Typography variant="body2" color="text.secondary">
-												{loadingLabel}
-											</Typography>
-										</Stack>
-									</TableCell>
-								</TableRow>
-							) : rows.length === 0 ? (
-								<TableRow>
-									<TableCell colSpan={columns.length} sx={{ borderBottom: 0 }}>
-										{emptyState}
-									</TableCell>
-								</TableRow>
-							) : (
+							{!loading &&
 								rows.map((row) => {
 									const extraSx = getRowSx?.(row);
 									return (
@@ -184,11 +154,28 @@ export function DataTable<T, SortField extends string = string>({
 											))}
 										</TableRow>
 									);
-								})
-							)}
+								})}
 						</TableBody>
 					</Table>
 				</TableContainer>
+				{loading ? (
+					<Box sx={{ py: 5, borderTop: 1, borderColor: 'divider' }}>
+						<Stack
+							direction="row"
+							spacing={1.5}
+							role="status"
+							sx={{ justifyContent: 'center', alignItems: 'center' }}
+						>
+							<CircularProgress size={20} />
+							<Typography variant="body2" color="text.secondary">
+								{loadingLabel}
+							</Typography>
+						</Stack>
+					</Box>
+				) : (
+					rows.length === 0 &&
+					emptyState && <Box sx={{ borderTop: 1, borderColor: 'divider' }}>{emptyState}</Box>
+				)}
 			</Box>
 			{showPagination && pagination && (
 				<TablePagination
